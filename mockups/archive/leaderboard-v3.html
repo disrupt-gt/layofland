@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V3: Neon Arena — Gaming Aesthetic</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #07060b;
+    --bg-card: #0d0c14;
+    --bg-raised: #13111f;
+    --border: #1e1a30;
+    --text: #e8e6f0;
+    --text-dim: #6a6580;
+    --neon-cyan: #00f0ff;
+    --neon-magenta: #ff00aa;
+    --neon-yellow: #ffe600;
+    --neon-green: #00ff88;
+    --neon-purple: #b44aff;
+    --gold: #ffd700;
+    --silver: #b8c4d0;
+    --bronze: #ff8c32;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(0,240,255,0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,0,170,0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(180,74,255,0.02) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 60px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+    flex-shrink: 0;
+    z-index: 1;
+    gap: 4px;
+  }
+
+  .sidebar-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .sidebar-icon:hover { color: var(--text); background: var(--bg-raised); }
+
+  .sidebar-icon.active {
+    color: var(--neon-cyan);
+    background: rgba(0,240,255,0.06);
+    box-shadow: inset 0 0 0 1px rgba(0,240,255,0.2);
+  }
+
+  .sidebar-icon.active::after {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 8px var(--neon-cyan);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .sidebar-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px rgba(0,240,255,0.4);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  .sidebar-sep { width: 24px; height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+
+  /* Top */
+  .topbar {
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,12,20,0.8);
+    backdrop-filter: blur(12px);
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+
+  .topbar-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .season-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+    border: 1px solid var(--neon-yellow);
+    color: var(--neon-yellow);
+    border-radius: 4px;
+    text-shadow: 0 0 6px rgba(255,230,0,0.3);
+    box-shadow: 0 0 8px rgba(255,230,0,0.1);
+  }
+
+  .dim-tabs { display: flex; gap: 2px; }
+
+  .dim-tab {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .dim-tab:first-child { border-radius: 4px 0 0 4px; }
+  .dim-tab:last-child { border-radius: 0 4px 4px 0; }
+
+  .dim-tab:hover { border-color: var(--text-dim); color: var(--text); }
+
+  .dim-tab.active {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    background: rgba(0,240,255,0.06);
+    text-shadow: 0 0 6px rgba(0,240,255,0.3);
+  }
+
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+
+  .stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+  }
+
+  .stat:nth-child(1)::before { background: linear-gradient(90deg, var(--neon-cyan), transparent); }
+  .stat:nth-child(2)::before { background: linear-gradient(90deg, var(--neon-magenta), transparent); }
+  .stat:nth-child(3)::before { background: linear-gradient(90deg, var(--neon-yellow), transparent); }
+  .stat:nth-child(4)::before { background: linear-gradient(90deg, var(--neon-green), transparent); }
+
+  .stat-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+
+  .stat:nth-child(1) .stat-val { color: var(--neon-cyan); text-shadow: 0 0 15px rgba(0,240,255,0.2); }
+  .stat:nth-child(2) .stat-val { color: var(--neon-magenta); text-shadow: 0 0 15px rgba(255,0,170,0.2); }
+  .stat:nth-child(3) .stat-val { color: var(--neon-yellow); text-shadow: 0 0 15px rgba(255,230,0,0.2); }
+  .stat:nth-child(4) .stat-val { color: var(--neon-green); text-shadow: 0 0 15px rgba(0,255,136,0.2); }
+
+  .stat-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-weight: 400; }
+
+  /* Champion Section */
+  .champion {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: end;
+  }
+
+  .champ-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .champ-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .champ-card.c1 {
+    padding: 28px 20px;
+    border-color: rgba(255,215,0,0.25);
+    box-shadow: 0 0 30px rgba(255,215,0,0.05), inset 0 0 30px rgba(255,215,0,0.02);
+  }
+
+  .champ-card.c1::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); box-shadow: 0 0 15px var(--gold); }
+  .champ-card.c2::before { background: linear-gradient(90deg, transparent, var(--silver), transparent); }
+  .champ-card.c3::before { background: linear-gradient(90deg, transparent, var(--bronze), transparent); }
+
+  .champ-rank {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .c1 .champ-rank { color: var(--gold); text-shadow: 0 0 10px rgba(255,215,0,0.4); }
+  .c2 .champ-rank { color: var(--silver); }
+  .c3 .champ-rank { color: var(--bronze); }
+
+  .champ-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .c1 .champ-avatar {
+    width: 60px; height: 60px; font-size: 17px;
+    background: rgba(255,215,0,0.1);
+    border: 2px solid rgba(255,215,0,0.4);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,215,0,0.15);
+  }
+
+  .c2 .champ-avatar { background: rgba(184,196,208,0.08); border: 1px solid rgba(184,196,208,0.25); color: var(--silver); }
+  .c3 .champ-avatar { background: rgba(255,140,50,0.08); border: 1px solid rgba(255,140,50,0.25); color: var(--bronze); }
+
+  .champ-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .c1 .champ-name { font-size: 18px; }
+  .champ-venture { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; }
+
+  .champ-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+  }
+
+  .c1 .champ-score { font-size: 48px; color: var(--gold); text-shadow: 0 0 25px rgba(255,215,0,0.3); }
+  .c2 .champ-score { color: var(--silver); }
+  .c3 .champ-score { color: var(--bronze); }
+
+  .champ-dims { display: flex; justify-content: center; gap: 16px; }
+
+  .cd { text-align: center; }
+  .cd-label { font-size: 9px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 1px; font-weight: 500; }
+  .cd-val { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .cd-val.s { color: var(--neon-cyan); }
+  .cd-val.q { color: var(--neon-green); }
+  .cd-val.co { color: var(--neon-purple); }
+
+  .champ-badges { display: flex; gap: 4px; justify-content: center; margin-top: 12px; }
+
+  .cbadge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  .cbadge.tp { background: rgba(255,215,0,0.12); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+  .cbadge.qf { background: rgba(0,255,136,0.08); color: var(--neon-green); border: 1px solid rgba(0,255,136,0.25); }
+  .cbadge.sd { background: rgba(0,240,255,0.08); color: var(--neon-cyan); border: 1px solid rgba(0,240,255,0.25); }
+  .cbadge.tm { background: rgba(180,74,255,0.08); color: var(--neon-purple); border: 1px solid rgba(180,74,255,0.25); }
+
+  /* Rankings Table */
+  .rankings {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .rankings-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-raised);
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(30,26,48,0.5);
+    font-weight: 500;
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(0,240,255,0.02); }
+
+  .t-rank {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    width: 40px;
+  }
+  .t-rank.r1 { color: var(--gold); text-shadow: 0 0 8px rgba(255,215,0,0.3); }
+  .t-rank.r2 { color: var(--silver); }
+  .t-rank.r3 { color: var(--bronze); }
+  .t-rank { color: var(--text-dim); }
+
+  .t-user { display: flex; align-items: center; gap: 10px; }
+
+  .t-av {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px; font-weight: 700;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .t-name { font-weight: 600; font-size: 13px; }
+  .t-vent { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+
+  .t-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .t-dim { font-variant-numeric: tabular-nums; color: var(--text-dim); font-weight: 500; }
+  .t-dim.hi { color: var(--neon-green); }
+
+  .t-badges { display: flex; gap: 3px; }
+
+  .tb {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 7px; font-weight: 700; letter-spacing: 0.3px;
+    padding: 2px 6px; border-radius: 2px; text-transform: uppercase;
+  }
+
+  .tb.tp { background: rgba(255,215,0,0.1); color: var(--gold); }
+  .tb.qf { background: rgba(0,255,136,0.06); color: var(--neon-green); }
+  .tb.sd { background: rgba(0,240,255,0.06); color: var(--neon-cyan); }
+  .tb.tm { background: rgba(180,74,255,0.06); color: var(--neon-purple); }
+
+  .t-trend { font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; }
+  .t-trend.up { color: var(--neon-green); }
+  .t-trend.dn { color: var(--neon-magenta); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">DL</div>
+  <div class="sidebar-icon">LC</div>
+  <div class="sidebar-icon active">LB</div>
+  <div class="sidebar-icon">VC</div>
+  <div class="sidebar-icon">CP</div>
+  <div class="sidebar-sep"></div>
+  <div class="sidebar-icon">ST</div>
+  <div class="sidebar-icon">TM</div>
+  <div class="sidebar-icon">TR</div>
+  <div class="sidebar-icon">AC</div>
+  <div class="sidebar-icon">RC</div>
+  <div class="sidebar-sep"></div>
+  <div class="sidebar-icon">SR</div>
+  <div class="sidebar-icon">UP</div>
+  <div class="sidebar-icon">SE</div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">LEADERBOARD</div>
+      <div class="season-badge">SEASON FEB 2026 // 23D LEFT</div>
+    </div>
+    <div class="dim-tabs">
+      <button class="dim-tab active">ALL</button>
+      <button class="dim-tab">SPD</button>
+      <button class="dim-tab">QUA</button>
+      <button class="dim-tab">COL</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats">
+      <div class="stat"><div class="stat-label">PLAYERS</div><div class="stat-val">23</div><div class="stat-sub">6 ventures</div></div>
+      <div class="stat"><div class="stat-label">AVG SCORE</div><div class="stat-val">72.4</div><div class="stat-sub">+3.2 vs prev</div></div>
+      <div class="stat"><div class="stat-label">BADGES</div><div class="stat-val">47</div><div class="stat-sub">12 unique</div></div>
+      <div class="stat"><div class="stat-label">PERFECTS</div><div class="stat-val">3</div><div class="stat-sub">quality dim</div></div>
+    </div>
+
+    <div class="champion">
+      <div class="champ-card c2">
+        <div class="champ-rank">#2</div>
+        <div class="champ-avatar">SK</div>
+        <div class="champ-name">Sarah Kim</div>
+        <div class="champ-venture">Wellows</div>
+        <div class="champ-score">89</div>
+        <div class="champ-dims">
+          <div class="cd"><div class="cd-label">SPD</div><div class="cd-val s">82</div></div>
+          <div class="cd"><div class="cd-label">QUA</div><div class="cd-val q">95</div></div>
+          <div class="cd"><div class="cd-label">COL</div><div class="cd-val co">88</div></div>
+        </div>
+        <div class="champ-badges"><span class="cbadge qf">QUALITY</span><span class="cbadge tm">TEAM</span></div>
+      </div>
+      <div class="champ-card c1">
+        <div class="champ-rank">CHAMPION</div>
+        <div class="champ-avatar">MA</div>
+        <div class="champ-name">Mobeen Ahmed</div>
+        <div class="champ-venture">Vettio</div>
+        <div class="champ-score">94</div>
+        <div class="champ-dims">
+          <div class="cd"><div class="cd-label">SPD</div><div class="cd-val s">91</div></div>
+          <div class="cd"><div class="cd-label">QUA</div><div class="cd-val q">97</div></div>
+          <div class="cd"><div class="cd-label">COL</div><div class="cd-val co">92</div></div>
+        </div>
+        <div class="champ-badges"><span class="cbadge tp">TOP</span><span class="cbadge qf">QUALITY</span><span class="cbadge sd">SPEED</span></div>
+      </div>
+      <div class="champ-card c3">
+        <div class="champ-rank">#3</div>
+        <div class="champ-avatar">JR</div>
+        <div class="champ-name">James Rivera</div>
+        <div class="champ-venture">Vettio</div>
+        <div class="champ-score">86</div>
+        <div class="champ-dims">
+          <div class="cd"><div class="cd-label">SPD</div><div class="cd-val s">90</div></div>
+          <div class="cd"><div class="cd-label">QUA</div><div class="cd-val q">78</div></div>
+          <div class="cd"><div class="cd-label">COL</div><div class="cd-val co">85</div></div>
+        </div>
+        <div class="champ-badges"><span class="cbadge sd">SPEED</span></div>
+      </div>
+    </div>
+
+    <div class="rankings">
+      <div class="rankings-header">FULL RANKINGS</div>
+      <table>
+        <thead><tr><th>RANK</th><th>PLAYER</th><th>SCORE</th><th>SPD</th><th>QUA</th><th>COL</th><th>BADGES</th><th>DELTA</th></tr></thead>
+        <tbody>
+          <tr><td class="t-rank r1">01</td><td><div class="t-user"><div class="t-av">MA</div><div><div class="t-name">Mobeen Ahmed</div><div class="t-vent">Vettio</div></div></div></td><td class="t-score" style="color:var(--gold)">94</td><td class="t-dim hi">91</td><td class="t-dim hi">97</td><td class="t-dim hi">92</td><td class="t-badges"><span class="tb tp">TOP</span><span class="tb qf">QUA</span><span class="tb sd">SPD</span></td><td class="t-trend up">+5</td></tr>
+          <tr><td class="t-rank r2">02</td><td><div class="t-user"><div class="t-av">SK</div><div><div class="t-name">Sarah Kim</div><div class="t-vent">Wellows</div></div></div></td><td class="t-score" style="color:var(--silver)">89</td><td class="t-dim">82</td><td class="t-dim hi">95</td><td class="t-dim hi">88</td><td class="t-badges"><span class="tb qf">QUA</span><span class="tb tm">TEAM</span></td><td class="t-trend up">+2</td></tr>
+          <tr><td class="t-rank r3">03</td><td><div class="t-user"><div class="t-av">JR</div><div><div class="t-name">James Rivera</div><div class="t-vent">Vettio</div></div></div></td><td class="t-score" style="color:var(--bronze)">86</td><td class="t-dim hi">90</td><td class="t-dim">78</td><td class="t-dim hi">85</td><td class="t-badges"><span class="tb sd">SPD</span></td><td class="t-trend up">+8</td></tr>
+          <tr><td class="t-rank">04</td><td><div class="t-user"><div class="t-av">AP</div><div><div class="t-name">Aisha Patel</div><div class="t-vent">DigitalForce</div></div></div></td><td class="t-score">83</td><td class="t-dim">75</td><td class="t-dim hi">92</td><td class="t-dim hi">84</td><td class="t-badges"><span class="tb qf">QUA</span></td><td class="t-trend up">+1</td></tr>
+          <tr><td class="t-rank">05</td><td><div class="t-user"><div class="t-av">DL</div><div><div class="t-name">David Lee</div><div class="t-vent">Wellows</div></div></div></td><td class="t-score">79</td><td class="t-dim hi">88</td><td class="t-dim">72</td><td class="t-dim">70</td><td class="t-badges"><span class="tb sd">SPD</span></td><td class="t-trend dn">-3</td></tr>
+          <tr><td class="t-rank">06</td><td><div class="t-user"><div class="t-av">MT</div><div><div class="t-name">Maria Torres</div><div class="t-vent">DigitalForce</div></div></div></td><td class="t-score">76</td><td class="t-dim">70</td><td class="t-dim">80</td><td class="t-dim hi">82</td><td class="t-badges"><span class="tb tm">TEAM</span></td><td class="t-trend up">+6</td></tr>
+          <tr><td class="t-rank">07</td><td><div class="t-user"><div class="t-av">RN</div><div><div class="t-name">Raj Nair</div><div class="t-vent">Vettio</div></div></div></td><td class="t-score">74</td><td class="t-dim">68</td><td class="t-dim">76</td><td class="t-dim">78</td><td class="t-badges"></td><td class="t-trend up">+2</td></tr>
+          <tr><td class="t-rank">08</td><td><div class="t-user"><div class="t-av">EW</div><div><div class="t-name">Emma Wilson</div><div class="t-vent">Wellows</div></div></div></td><td class="t-score">68</td><td class="t-dim">65</td><td class="t-dim">70</td><td class="t-dim">72</td><td class="t-badges"></td><td class="t-trend dn">-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

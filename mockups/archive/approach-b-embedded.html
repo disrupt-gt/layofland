@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approach B: Leaderboard Embedded in Labs Command Center</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e1e4e8; display: flex; height: 100vh; }
+
+  .sidebar { width: 220px; background: #161b22; border-right: 1px solid #30363d; padding: 16px 0; flex-shrink: 0; overflow-y: auto; }
+  .sidebar-header { padding: 0 16px 16px; border-bottom: 1px solid #30363d; margin-bottom: 8px; }
+  .sidebar-header h2 { font-size: 14px; color: #58a6ff; letter-spacing: 0.5px; }
+  .sidebar-header span { font-size: 11px; color: #8b949e; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 13px; color: #8b949e; cursor: pointer; border-left: 3px solid transparent; }
+  .nav-item:hover { background: #1c2128; color: #e1e4e8; }
+  .nav-item.active { background: #1c2128; color: #58a6ff; border-left-color: #58a6ff; font-weight: 600; }
+  .nav-divider { height: 1px; background: #30363d; margin: 8px 16px; }
+  .nav-label { padding: 8px 16px 4px; font-size: 10px; color: #484f58; text-transform: uppercase; letter-spacing: 1px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .filter-bar { background: #161b22; border-bottom: 1px solid #30363d; padding: 12px 24px; display: flex; gap: 12px; }
+  .filter-pill { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font-size: 12px; color: #8b949e; }
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+  .section-title { font-size: 16px; font-weight: 600; margin: 28px 0 16px; padding-top: 20px; border-top: 1px solid #21262d; display: flex; align-items: center; justify-content: space-between; }
+  .section-title:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+  .see-all { font-size: 12px; color: #58a6ff; cursor: pointer; font-weight: 400; }
+
+  /* Portfolio Health Row (existing Labs CC content) */
+  .portfolio-row { display: grid; grid-template-columns: 200px 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .health-gauge { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; text-align: center; }
+  .gauge-score { font-size: 48px; font-weight: 800; color: #58a6ff; }
+  .gauge-label { font-size: 11px; color: #8b949e; text-transform: uppercase; margin-top: 4px; }
+  .gauge-trend { font-size: 13px; color: #3fb950; margin-top: 6px; }
+
+  .what-changed { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+  .what-changed h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #e1e4e8; }
+  .change-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 12px; border-bottom: 1px solid #21262d; }
+  .change-item:last-child { border-bottom: none; }
+  .change-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .change-dot.up { background: #3fb950; }
+  .change-dot.down { background: #f85149; }
+
+  .risks-card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+  .risks-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .risk-item { padding: 6px 0; font-size: 12px; border-bottom: 1px solid #21262d; display: flex; align-items: center; gap: 8px; }
+  .risk-item:last-child { border-bottom: none; }
+  .risk-badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+  .risk-high { background: #2d1215; color: #f85149; }
+  .risk-med { background: #2d2208; color: #d29922; }
+
+  /* Embedded Leaderboard Panels */
+  .lb-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .lb-panel { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+  .lb-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .lb-panel-title { font-size: 14px; font-weight: 600; }
+  .lb-panel-badge { font-size: 10px; background: #1f6feb22; color: #58a6ff; padding: 2px 8px; border-radius: 10px; }
+
+  /* Mini podium */
+  .mini-podium { display: flex; gap: 12px; margin-bottom: 14px; }
+  .mini-pod { flex: 1; text-align: center; padding: 10px 6px; background: #21262d; border-radius: 8px; position: relative; }
+  .mini-pod.first { background: #21262d; border: 1px solid #d4a01744; }
+  .mini-rank { font-size: 10px; font-weight: 700; margin-bottom: 4px; }
+  .mini-rank.g { color: #d4a017; }
+  .mini-rank.s { color: #c0c0c0; }
+  .mini-rank.b { color: #cd7f32; }
+  .mini-avatar { width: 32px; height: 32px; border-radius: 50%; background: #30363d; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #58a6ff; }
+  .mini-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-venture-name { font-size: 10px; color: #8b949e; }
+  .mini-score { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .mini-score.g { color: #d4a017; }
+  .mini-score.s { color: #c0c0c0; }
+  .mini-score.b { color: #cd7f32; }
+
+  /* Mini table */
+  .mini-table { width: 100%; }
+  .mini-table tr { border-bottom: 1px solid #21262d; }
+  .mini-table td { padding: 6px 4px; font-size: 12px; }
+  .mini-table .rank { color: #484f58; font-weight: 600; width: 20px; }
+  .mini-table .name { font-weight: 500; }
+  .mini-table .venture-tag { font-size: 10px; color: #8b949e; }
+  .mini-table .score { font-weight: 700; text-align: right; }
+
+  /* Venture mini leaderboard */
+  .v-mini-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #21262d; }
+  .v-mini-row:last-child { border-bottom: none; }
+  .v-mini-rank { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: #21262d; color: #8b949e; flex-shrink: 0; }
+  .v-mini-rank.r1 { background: #d4a017; color: #000; }
+  .v-mini-rank.r2 { background: #8b949e; color: #000; }
+  .v-mini-rank.r3 { background: #a0522d; color: #fff; }
+  .v-mini-info { flex: 1; }
+  .v-mini-name { font-size: 13px; font-weight: 600; }
+  .v-mini-meta { font-size: 10px; color: #8b949e; }
+  .v-mini-score { font-size: 18px; font-weight: 800; color: #58a6ff; }
+  .v-mini-bar { width: 60px; height: 4px; background: #21262d; border-radius: 2px; overflow: hidden; margin-left: 8px; }
+  .v-mini-fill { height: 100%; border-radius: 2px; }
+  .v-mini-trend { font-size: 11px; font-weight: 600; width: 36px; text-align: right; }
+  .trend-up { color: #3fb950; }
+  .trend-down { color: #f85149; }
+
+  /* Venture cards grid (existing) */
+  .venture-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .vc { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
+  .vc-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px; }
+  .vc-name { font-size: 14px; font-weight: 600; }
+  .vc-score { font-size: 20px; font-weight: 800; color: #58a6ff; }
+  .vc-class { font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .vc-class.ai-first { background: #0d2818; color: #3fb950; }
+  .vc-class.ai-enabled { background: #0a1929; color: #58a6ff; }
+  .vc-class.ai-assisted { background: #2d2208; color: #d29922; }
+  .vc-meta { font-size: 11px; color: #8b949e; }
+
+  /* Badge notification inline */
+  .badge-notif { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #d4a01711; border: 1px solid #d4a01733; border-radius: 6px; font-size: 11px; color: #d4a017; margin-top: 8px; }
+  .badge-notif-icon { font-size: 14px; }
+
+  /* Existing vs embedded label */
+  .existing-label { display: inline-block; font-size: 9px; background: #21262d; color: #8b949e; padding: 2px 6px; border-radius: 3px; margin-left: 8px; vertical-align: middle; }
+  .new-label { display: inline-block; font-size: 9px; background: #238636; color: #fff; padding: 2px 6px; border-radius: 3px; margin-left: 8px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h2>DISRUPT LABS</h2>
+    <span>Lay of the Land</span>
+  </div>
+  <div class="nav-item active"><span>1</span> Labs Command Center</div>
+  <div class="nav-item"><span>2</span> Venture CC</div>
+  <div class="nav-item"><span>3</span> Comparison</div>
+  <div class="nav-divider"></div>
+  <div class="nav-label">Portfolio</div>
+  <div class="nav-item"><span>4</span> Standards</div>
+  <div class="nav-item"><span>5</span> Tech Matrix</div>
+  <div class="nav-item"><span>6</span> Trends</div>
+  <div class="nav-item"><span>7</span> Activity</div>
+  <div class="nav-item"><span>8</span> Recs Tracker</div>
+  <div class="nav-divider"></div>
+  <div class="nav-item"><span>9</span> Search</div>
+  <div class="nav-item"><span>10</span> Upload</div>
+  <div class="nav-item"><span>11</span> Settings</div>
+</nav>
+
+<div class="main">
+  <div class="filter-bar">
+    <div class="filter-pill">Venture: All</div>
+    <div class="filter-pill">Run: Feb 2026</div>
+    <div class="filter-pill">Range: 6 months</div>
+  </div>
+
+  <div class="content">
+    <h1>Labs Command Center</h1>
+
+    <!-- Existing: Portfolio Health Row -->
+    <div class="portfolio-row">
+      <div class="health-gauge">
+        <div class="gauge-score">68</div>
+        <div class="gauge-label">Portfolio Health</div>
+        <div class="gauge-trend">+3.4 vs Jan</div>
+      </div>
+      <div class="what-changed">
+        <h3>What Changed This Month</h3>
+        <div class="change-item"><div class="change-dot up"></div> Vettio: AI/ML +4 (agent architecture upgrade)</div>
+        <div class="change-item"><div class="change-dot up"></div> Wellows: Testing +3 (coverage 45% -> 62%)</div>
+        <div class="change-item"><div class="change-dot down"></div> DigitalForce: Security -2 (new vuln alerts)</div>
+        <div class="change-item"><div class="change-dot up"></div> Vettio: 3 recommendations resolved</div>
+      </div>
+      <div class="risks-card">
+        <h3>Top Risks</h3>
+        <div class="risk-item"><span class="risk-badge risk-high">HIGH</span> Orbit: Bus factor = 1</div>
+        <div class="risk-item"><span class="risk-badge risk-high">HIGH</span> Pulse: No error tracking</div>
+        <div class="risk-item"><span class="risk-badge risk-med">MED</span> DigitalForce: 5 open vulns</div>
+      </div>
+    </div>
+
+    <!-- Existing: Venture Cards -->
+    <div class="section-title">Venture Overview <span class="existing-label">EXISTING</span></div>
+    <div class="venture-cards">
+      <div class="vc">
+        <div class="vc-header">
+          <div><div class="vc-name">Vettio</div><div class="vc-meta">3 repos &middot; 5 contributors</div></div>
+          <div class="vc-score">78</div>
+        </div>
+        <span class="vc-class ai-first">AI-First</span>
+      </div>
+      <div class="vc">
+        <div class="vc-header">
+          <div><div class="vc-name">Wellows</div><div class="vc-meta">2 repos &middot; 4 contributors</div></div>
+          <div class="vc-score">65</div>
+        </div>
+        <span class="vc-class ai-enabled">AI-Enabled</span>
+      </div>
+      <div class="vc">
+        <div class="vc-header">
+          <div><div class="vc-name">DigitalForce</div><div class="vc-meta">2 repos &middot; 3 contributors</div></div>
+          <div class="vc-score">54</div>
+        </div>
+        <span class="vc-class ai-enabled">AI-Enabled</span>
+      </div>
+      <div class="vc">
+        <div class="vc-header">
+          <div><div class="vc-name">Nexus</div><div class="vc-meta">1 repo &middot; 3 contributors</div></div>
+          <div class="vc-score">48</div>
+        </div>
+        <span class="vc-class ai-assisted">AI-Assisted</span>
+      </div>
+      <div class="vc">
+        <div class="vc-header">
+          <div><div class="vc-name">Pulse</div><div class="vc-meta">1 repo &middot; 2 contributors</div></div>
+          <div class="vc-score">41</div>
+        </div>
+        <span class="vc-class ai-assisted">AI-Assisted</span>
+      </div>
+      <div class="vc">
+        <div class="vc-header">
+          <div><div class="vc-name">Orbit</div><div class="vc-meta">1 repo &middot; 1 contributor</div></div>
+          <div class="vc-score">32</div>
+        </div>
+        <span class="vc-class ai-assisted">AI-Assisted</span>
+      </div>
+    </div>
+
+    <!-- NEW: Embedded Leaderboard Section -->
+    <div class="section-title">
+      Leaderboards <span class="new-label">NEW - EMBEDDED</span>
+      <span class="see-all">View Full Leaderboard ></span>
+    </div>
+
+    <div class="lb-panels">
+      <!-- Top Engineers Panel -->
+      <div class="lb-panel">
+        <div class="lb-panel-header">
+          <div class="lb-panel-title">Top Engineers — Feb 2026</div>
+          <div class="lb-panel-badge">Monthly Reset</div>
+        </div>
+
+        <div class="mini-podium">
+          <div class="mini-pod">
+            <div class="mini-rank s">#2</div>
+            <div class="mini-avatar">SK</div>
+            <div class="mini-name">Sarah Kim</div>
+            <div class="mini-venture-name">Wellows</div>
+            <div class="mini-score s">89</div>
+          </div>
+          <div class="mini-pod first">
+            <div class="mini-rank g">#1</div>
+            <div class="mini-avatar">MA</div>
+            <div class="mini-name">Mobeen Ahmed</div>
+            <div class="mini-venture-name">Vettio</div>
+            <div class="mini-score g">94</div>
+          </div>
+          <div class="mini-pod">
+            <div class="mini-rank b">#3</div>
+            <div class="mini-avatar">JR</div>
+            <div class="mini-name">James Rivera</div>
+            <div class="mini-venture-name">Vettio</div>
+            <div class="mini-score b">86</div>
+          </div>
+        </div>
+
+        <table class="mini-table">
+          <tr>
+            <td class="rank">4</td>
+            <td class="name">Aisha Patel <span class="venture-tag">DigitalForce</span></td>
+            <td class="score" style="color:#58a6ff">83</td>
+          </tr>
+          <tr>
+            <td class="rank">5</td>
+            <td class="name">David Lee <span class="venture-tag">Wellows</span></td>
+            <td class="score" style="color:#58a6ff">79</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Venture Rankings Panel -->
+      <div class="lb-panel">
+        <div class="lb-panel-header">
+          <div class="lb-panel-title">Venture Rankings — Gamified Score</div>
+          <div class="lb-panel-badge">Cumulative</div>
+        </div>
+
+        <div class="v-mini-row">
+          <div class="v-mini-rank r1">1</div>
+          <div class="v-mini-info">
+            <div class="v-mini-name">Vettio</div>
+            <div class="v-mini-meta">5 engineers</div>
+          </div>
+          <div class="v-mini-score" style="color:#d4a017">87</div>
+          <div class="v-mini-bar"><div class="v-mini-fill" style="width:87%;background:#d4a017"></div></div>
+          <div class="v-mini-trend trend-up">+4</div>
+        </div>
+        <div class="v-mini-row">
+          <div class="v-mini-rank r2">2</div>
+          <div class="v-mini-info">
+            <div class="v-mini-name">Wellows</div>
+            <div class="v-mini-meta">4 engineers</div>
+          </div>
+          <div class="v-mini-score">79</div>
+          <div class="v-mini-bar"><div class="v-mini-fill" style="width:79%;background:#8b949e"></div></div>
+          <div class="v-mini-trend trend-up">+2</div>
+        </div>
+        <div class="v-mini-row">
+          <div class="v-mini-rank r3">3</div>
+          <div class="v-mini-info">
+            <div class="v-mini-name">DigitalForce</div>
+            <div class="v-mini-meta">3 engineers</div>
+          </div>
+          <div class="v-mini-score">71</div>
+          <div class="v-mini-bar"><div class="v-mini-fill" style="width:71%;background:#a0522d"></div></div>
+          <div class="v-mini-trend trend-up">+1</div>
+        </div>
+        <div class="v-mini-row">
+          <div class="v-mini-rank">4</div>
+          <div class="v-mini-info">
+            <div class="v-mini-name">Nexus</div>
+            <div class="v-mini-meta">3 engineers</div>
+          </div>
+          <div class="v-mini-score">65</div>
+          <div class="v-mini-bar"><div class="v-mini-fill" style="width:65%;background:#58a6ff"></div></div>
+          <div class="v-mini-trend trend-down">-2</div>
+        </div>
+        <div class="v-mini-row">
+          <div class="v-mini-rank">5</div>
+          <div class="v-mini-info">
+            <div class="v-mini-name">Pulse</div>
+            <div class="v-mini-meta">2 engineers</div>
+          </div>
+          <div class="v-mini-score">58</div>
+          <div class="v-mini-bar"><div class="v-mini-fill" style="width:58%;background:#58a6ff"></div></div>
+          <div class="v-mini-trend">0</div>
+        </div>
+        <div class="v-mini-row">
+          <div class="v-mini-rank">6</div>
+          <div class="v-mini-info">
+            <div class="v-mini-name">Orbit</div>
+            <div class="v-mini-meta">1 engineer</div>
+          </div>
+          <div class="v-mini-score">52</div>
+          <div class="v-mini-bar"><div class="v-mini-fill" style="width:52%;background:#d29922"></div></div>
+          <div class="v-mini-trend trend-up">+3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Badges (embedded) -->
+    <div class="section-title">
+      Recent Badges <span class="new-label">NEW - EMBEDDED</span>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div class="badge-notif"><span class="badge-notif-icon">*</span> <strong>Mobeen Ahmed</strong> earned <strong>Top Performer</strong></div>
+      <div class="badge-notif"><span class="badge-notif-icon">Q</span> <strong>Sarah Kim</strong> earned <strong>Quality Master</strong></div>
+      <div class="badge-notif"><span class="badge-notif-icon">S</span> <strong>James Rivera</strong> earned <strong>Shipping Machine</strong></div>
+      <div class="badge-notif"><span class="badge-notif-icon">A</span> <strong>Aisha Patel</strong> earned <strong>AI Pioneer</strong></div>
+      <div class="badge-notif"><span class="badge-notif-icon">R</span> <strong>David Lee</strong> earned <strong>Review Champion</strong></div>
+    </div>
+
+    <!-- Note about Venture CC -->
+    <div style="margin-top:32px;padding:16px;background:#161b22;border:1px dashed #30363d;border-radius:8px;font-size:12px;color:#8b949e;">
+      <strong style="color:#e1e4e8;">Approach B also adds:</strong><br><br>
+      - A "Team Leaderboard" tab inside each Venture Command Center (View 2) showing that venture's engineers ranked<br>
+      - Individual badges displayed on Contributor tables in Activity views (View 7)<br>
+      - "View Full Leaderboard" link on every embedded panel (but there's no dedicated View 12 — it opens a modal or expanded section)<br><br>
+      <strong style="color:#d29922;">Trade-off:</strong> No single place to see full dimensional breakdowns, badge gallery, or historical individual trends. The leaderboard experience is fragmented across multiple views.
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

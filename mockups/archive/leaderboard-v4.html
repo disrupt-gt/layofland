@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V4: Folio — Executive Corporate</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f6f5f1;
+    --bg-white: #ffffff;
+    --bg-warm: #faf8f4;
+    --sidebar-bg: #1c1917;
+    --border: #e7e5e0;
+    --border-dark: #d6d3cc;
+    --text: #1c1917;
+    --text-2: #57534e;
+    --text-3: #a8a29e;
+    --ink: #0c0a09;
+    --blue: #1d4ed8;
+    --green: #15803d;
+    --red: #b91c1c;
+    --amber: #a16207;
+    --purple: #6d28d9;
+    --gold: #a16207;
+    --silver: #57534e;
+    --bronze: #9a3412;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 230px;
+    background: var(--sidebar-bg);
+    color: #fafaf9;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sb-head {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .sb-head h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.02em;
+  }
+
+  .sb-head p { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; font-weight: 300; }
+
+  .sb-nav { padding: 12px 10px; flex: 1; }
+
+  .sb-item {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.38);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sb-item:hover { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.03); }
+  .sb-item.active { color: #fafaf9; background: rgba(255,255,255,0.07); font-weight: 500; }
+  .sb-item .n { font-size: 10px; color: rgba(255,255,255,0.2); width: 14px; }
+  .sb-item .indicator { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); margin-left: auto; opacity: 0.8; }
+  .sb-gap { height: 6px; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Page Header */
+  .page-header {
+    padding: 28px 36px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-white);
+  }
+
+  .ph-left {}
+
+  .ph-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .ph-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .ph-date { font-size: 12px; color: var(--text-2); font-weight: 400; }
+  .ph-reset { font-size: 11px; color: var(--amber); font-weight: 500; }
+
+  .ph-right { display: flex; gap: 4px; }
+
+  .filter-btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    color: var(--text-3);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .filter-btn:first-child { border-radius: 6px 0 0 6px; }
+  .filter-btn:last-child { border-radius: 0 6px 6px 0; }
+  .filter-btn:not(:last-child) { border-right: none; }
+  .filter-btn:hover { color: var(--text-2); }
+  .filter-btn.active { color: var(--ink); background: var(--bg); border-color: var(--border-dark); font-weight: 600; }
+
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 28px 36px; }
+
+  /* KPI Bar */
+  .kpi-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-white);
+  }
+
+  .kpi {
+    flex: 1;
+    padding: 18px 20px;
+    border-right: 1px solid var(--border);
+  }
+
+  .kpi:last-child { border-right: none; }
+
+  .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); font-weight: 500; }
+
+  .kpi-value {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    margin-top: 4px;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .kpi-delta { font-size: 11px; color: var(--text-3); margin-top: 2px; font-weight: 400; }
+  .kpi-delta.up { color: var(--green); }
+
+  /* Top 3 — editorial strip */
+  .top3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .top3-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    position: relative;
+  }
+
+  .top3-card.first { border-color: var(--border-dark); }
+
+  .t3-rank-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .t3-rank {
+    font-family: 'Instrument Serif', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--text-3);
+  }
+
+  .first .t3-rank { color: var(--gold); }
+
+  .t3-line { flex: 1; height: 1px; background: var(--border); }
+
+  .t3-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .first .t3-avatar { background: #fef3c7; color: var(--gold); border: 1.5px solid #fde68a; }
+  .t3-avatar { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+
+  .t3-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .t3-venture { font-size: 11px; color: var(--text-3); margin-bottom: 16px; }
+
+  .t3-score {
+    font-family: 'Instrument Serif', serif;
+    font-size: 44px;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+
+  .first .t3-score { color: var(--gold); }
+
+  .t3-dims { display: flex; gap: 16px; }
+
+  .t3d {}
+  .t3d-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); font-weight: 500; }
+  .t3d-val { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .t3d-val.speed { color: var(--blue); }
+  .t3d-val.quality { color: var(--green); }
+  .t3d-val.collab { color: var(--purple); }
+
+  .t3-badges { display: flex; gap: 4px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+  .t3b {
+    font-size: 10px; font-weight: 500; padding: 3px 8px; border-radius: 4px;
+  }
+
+  .t3b.tp { background: #fefce8; color: var(--gold); }
+  .t3b.qf { background: #f0fdf4; color: var(--green); }
+  .t3b.sd { background: #eff6ff; color: var(--blue); }
+  .t3b.tm { background: #faf5ff; color: var(--purple); }
+
+  /* Table */
+  .table-section {
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .ts-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ts-header h3 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .ts-count { font-size: 11px; color: var(--text-3); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-3);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-warm);
+  }
+
+  tbody td { padding: 12px 16px; border-bottom: 1px solid #f2f0ec; font-size: 13px; }
+  tbody tr:hover { background: var(--bg-warm); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .r { font-weight: 600; color: var(--text-3); width: 36px; }
+  .r.r1 { color: var(--gold); }
+  .r.r2 { color: var(--silver); }
+  .r.r3 { color: var(--bronze); }
+
+  .ec { display: flex; align-items: center; gap: 10px; }
+
+  .eav {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    background: var(--bg); color: var(--text-2);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .en { font-weight: 500; }
+  .ev { font-size: 11px; color: var(--text-3); }
+
+  .cs {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .dv { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .dv.h { color: var(--green); }
+  .dv.m { color: var(--text-2); }
+
+  .tbs { display: flex; gap: 3px; }
+
+  .tbi { font-size: 9px; font-weight: 500; padding: 2px 6px; border-radius: 3px; }
+  .tbi.tp { background: #fefce8; color: var(--gold); }
+  .tbi.qf { background: #f0fdf4; color: var(--green); }
+  .tbi.sd { background: #eff6ff; color: var(--blue); }
+  .tbi.tm { background: #faf5ff; color: var(--purple); }
+
+  .tr { font-weight: 500; font-size: 12px; }
+  .tr.up { color: var(--green); }
+  .tr.dn { color: var(--red); }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-head">
+    <h1>Disrupt Labs</h1>
+    <p>Lay of the Land</p>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-item"><span class="n">1</span> Labs Command Center</div>
+    <div class="sb-item active"><span class="n"></span> Leaderboard <span class="indicator"></span></div>
+    <div class="sb-item"><span class="n">2</span> Venture CC</div>
+    <div class="sb-item"><span class="n">3</span> Comparison</div>
+    <div class="sb-gap"></div>
+    <div class="sb-item"><span class="n">4</span> Standards</div>
+    <div class="sb-item"><span class="n">5</span> Tech Matrix</div>
+    <div class="sb-item"><span class="n">6</span> Trends</div>
+    <div class="sb-item"><span class="n">7</span> Activity</div>
+    <div class="sb-item"><span class="n">8</span> Recommendations</div>
+    <div class="sb-gap"></div>
+    <div class="sb-item"><span class="n">9</span> Search</div>
+    <div class="sb-item"><span class="n">10</span> Upload</div>
+    <div class="sb-item"><span class="n">11</span> Settings</div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-title">Leaderboard</div>
+      <div class="ph-meta">
+        <span class="ph-date">February 2026</span>
+        <span class="ph-reset">Resets in 23 days</span>
+      </div>
+    </div>
+    <div class="ph-right">
+      <button class="filter-btn active">Composite</button>
+      <button class="filter-btn">Speed</button>
+      <button class="filter-btn">Quality</button>
+      <button class="filter-btn">Collaboration</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="kpi-bar">
+      <div class="kpi"><div class="kpi-label">Engineers</div><div class="kpi-value">23</div><div class="kpi-delta">Across 6 ventures</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Composite</div><div class="kpi-value" style="color:var(--blue)">72.4</div><div class="kpi-delta up">+3.2 vs January</div></div>
+      <div class="kpi"><div class="kpi-label">Badges Earned</div><div class="kpi-value" style="color:var(--amber)">47</div><div class="kpi-delta">12 unique types</div></div>
+      <div class="kpi"><div class="kpi-label">Perfect Scores</div><div class="kpi-value" style="color:var(--green)">3</div><div class="kpi-delta">Quality dimension</div></div>
+    </div>
+
+    <div class="top3">
+      <div class="top3-card">
+        <div class="t3-rank-line"><span class="t3-rank">Second</span><div class="t3-line"></div></div>
+        <div class="t3-avatar">SK</div>
+        <div class="t3-name">Sarah Kim</div>
+        <div class="t3-venture">Wellows</div>
+        <div class="t3-score">89</div>
+        <div class="t3-dims">
+          <div class="t3d"><div class="t3d-label">Speed</div><div class="t3d-val speed">82</div></div>
+          <div class="t3d"><div class="t3d-label">Quality</div><div class="t3d-val quality">95</div></div>
+          <div class="t3d"><div class="t3d-label">Collab</div><div class="t3d-val collab">88</div></div>
+        </div>
+        <div class="t3-badges"><span class="t3b qf">Quality First</span><span class="t3b tm">Team Player</span></div>
+      </div>
+      <div class="top3-card first">
+        <div class="t3-rank-line"><span class="t3-rank">First</span><div class="t3-line"></div></div>
+        <div class="t3-avatar">MA</div>
+        <div class="t3-name">Mobeen Ahmed</div>
+        <div class="t3-venture">Vettio</div>
+        <div class="t3-score">94</div>
+        <div class="t3-dims">
+          <div class="t3d"><div class="t3d-label">Speed</div><div class="t3d-val speed">91</div></div>
+          <div class="t3d"><div class="t3d-label">Quality</div><div class="t3d-val quality">97</div></div>
+          <div class="t3d"><div class="t3d-label">Collab</div><div class="t3d-val collab">92</div></div>
+        </div>
+        <div class="t3-badges"><span class="t3b tp">Top Performer</span><span class="t3b qf">Quality First</span><span class="t3b sd">Speed Demon</span></div>
+      </div>
+      <div class="top3-card">
+        <div class="t3-rank-line"><span class="t3-rank">Third</span><div class="t3-line"></div></div>
+        <div class="t3-avatar">JR</div>
+        <div class="t3-name">James Rivera</div>
+        <div class="t3-venture">Vettio</div>
+        <div class="t3-score">86</div>
+        <div class="t3-dims">
+          <div class="t3d"><div class="t3d-label">Speed</div><div class="t3d-val speed">90</div></div>
+          <div class="t3d"><div class="t3d-label">Quality</div><div class="t3d-val quality">78</div></div>
+          <div class="t3d"><div class="t3d-label">Collab</div><div class="t3d-val collab">85</div></div>
+        </div>
+        <div class="t3-badges"><span class="t3b sd">Speed Demon</span></div>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <div class="ts-header"><h3>All Engineers</h3><span class="ts-count">23 total</span></div>
+      <table>
+        <thead><tr><th>#</th><th>Engineer</th><th>Composite</th><th>Speed</th><th>Quality</th><th>Collab</th><th>Badges</th><th>Trend</th></tr></thead>
+        <tbody>
+          <tr><td class="r r1">1</td><td><div class="ec"><div class="eav">MA</div><div><div class="en">Mobeen Ahmed</div><div class="ev">Vettio</div></div></div></td><td class="cs" style="color:var(--gold)">94</td><td class="dv h">91</td><td class="dv h">97</td><td class="dv h">92</td><td class="tbs"><span class="tbi tp">TOP</span><span class="tbi qf">QUA</span><span class="tbi sd">SPD</span></td><td class="tr up">+5</td></tr>
+          <tr><td class="r r2">2</td><td><div class="ec"><div class="eav">SK</div><div><div class="en">Sarah Kim</div><div class="ev">Wellows</div></div></div></td><td class="cs">89</td><td class="dv m">82</td><td class="dv h">95</td><td class="dv h">88</td><td class="tbs"><span class="tbi qf">QUA</span><span class="tbi tm">TEAM</span></td><td class="tr up">+2</td></tr>
+          <tr><td class="r r3">3</td><td><div class="ec"><div class="eav">JR</div><div><div class="en">James Rivera</div><div class="ev">Vettio</div></div></div></td><td class="cs">86</td><td class="dv h">90</td><td class="dv m">78</td><td class="dv h">85</td><td class="tbs"><span class="tbi sd">SPD</span></td><td class="tr up">+8</td></tr>
+          <tr><td class="r">4</td><td><div class="ec"><div class="eav">AP</div><div><div class="en">Aisha Patel</div><div class="ev">DigitalForce</div></div></div></td><td class="cs">83</td><td class="dv m">75</td><td class="dv h">92</td><td class="dv h">84</td><td class="tbs"><span class="tbi qf">QUA</span></td><td class="tr up">+1</td></tr>
+          <tr><td class="r">5</td><td><div class="ec"><div class="eav">DL</div><div><div class="en">David Lee</div><div class="ev">Wellows</div></div></div></td><td class="cs">79</td><td class="dv h">88</td><td class="dv m">72</td><td class="dv m">70</td><td class="tbs"><span class="tbi sd">SPD</span></td><td class="tr dn">-3</td></tr>
+          <tr><td class="r">6</td><td><div class="ec"><div class="eav">MT</div><div><div class="en">Maria Torres</div><div class="ev">DigitalForce</div></div></div></td><td class="cs">76</td><td class="dv m">70</td><td class="dv m">80</td><td class="dv h">82</td><td class="tbs"><span class="tbi tm">TEAM</span></td><td class="tr up">+6</td></tr>
+          <tr><td class="r">7</td><td><div class="ec"><div class="eav">RN</div><div><div class="en">Raj Nair</div><div class="ev">Vettio</div></div></div></td><td class="cs">74</td><td class="dv m">68</td><td class="dv m">76</td><td class="dv m">78</td><td class="tbs"></td><td class="tr up">+2</td></tr>
+          <tr><td class="r">8</td><td><div class="ec"><div class="eav">EW</div><div><div class="en">Emma Wilson</div><div class="ev">Wellows</div></div></div></td><td class="cs">68</td><td class="dv m">65</td><td class="dv m">70</td><td class="dv m">72</td><td class="tbs"></td><td class="tr dn">-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

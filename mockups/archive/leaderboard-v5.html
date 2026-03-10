@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V5: Prism — Glassmorphism</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #0e0e1a;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --glass-hover: rgba(255,255,255,0.07);
+    --text: #f0eef5;
+    --text-2: rgba(240,238,245,0.55);
+    --text-3: rgba(240,238,245,0.3);
+    --accent-1: #6366f1;
+    --accent-2: #ec4899;
+    --accent-3: #14b8a6;
+    --accent-4: #f59e0b;
+    --gold: #fbbf24;
+    --silver: #cbd5e1;
+    --bronze: #fb923c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background gradient orbs */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-orb.o1 { width: 500px; height: 500px; background: rgba(99,102,241,0.12); top: -10%; left: -5%; }
+  .bg-orb.o2 { width: 400px; height: 400px; background: rgba(236,72,153,0.08); bottom: -5%; right: 10%; }
+  .bg-orb.o3 { width: 350px; height: 350px; background: rgba(20,184,166,0.06); top: 40%; left: 30%; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .sb-brand {
+    padding: 22px 18px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .sb-brand h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sb-brand p { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  .sb-nav { padding: 10px; flex: 1; }
+
+  .sb-item {
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-2);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sb-item:hover { background: var(--glass-hover); color: var(--text); }
+
+  .sb-item.active {
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.2);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .sb-item .glow {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-1);
+    box-shadow: 0 0 8px var(--accent-1);
+    margin-left: auto;
+  }
+
+  .sb-gap { height: 6px; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+
+  /* Top bar */
+  .topbar {
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border);
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+  }
+
+  .tb-left { display: flex; align-items: center; gap: 14px; }
+
+  .tb-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .tb-period {
+    font-size: 11px;
+    color: var(--text-2);
+    padding: 4px 12px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+  }
+
+  .tb-period strong { color: var(--accent-4); font-weight: 600; }
+
+  .tb-right { display: flex; gap: 6px; }
+
+  .pill {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+
+  .pill:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+  .pill.active {
+    background: rgba(99,102,241,0.15);
+    border-color: rgba(99,102,241,0.3);
+    color: var(--text);
+    box-shadow: 0 0 12px rgba(99,102,241,0.15);
+  }
+
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+
+  .stat-glass {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-glass::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  }
+
+  .sg-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); font-weight: 500; }
+  .sg-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-top: 6px; letter-spacing: -0.03em; }
+  .sg-sub { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+  .sg-sub.up { color: var(--accent-3); }
+
+  .stat-glass:nth-child(1) .sg-val { color: var(--accent-1); }
+  .stat-glass:nth-child(2) .sg-val { color: var(--accent-2); }
+  .stat-glass:nth-child(3) .sg-val { color: var(--accent-4); }
+  .stat-glass:nth-child(4) .sg-val { color: var(--accent-3); }
+
+  /* Podium */
+  .podium { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 12px; margin-bottom: 24px; align-items: end; }
+
+  .pod-glass {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pod-glass::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .pod-glass.p1 {
+    padding: 32px 24px;
+    border-color: rgba(251,191,36,0.2);
+    box-shadow: 0 0 40px rgba(251,191,36,0.06);
+  }
+
+  .pod-glass.p1::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .pod-glass.p2::before { background: linear-gradient(90deg, transparent, var(--silver), transparent); }
+  .pod-glass.p3::before { background: linear-gradient(90deg, transparent, var(--bronze), transparent); }
+
+  .pg-rank {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .p1 .pg-rank { color: var(--gold); }
+  .p2 .pg-rank { color: var(--silver); }
+  .p3 .pg-rank { color: var(--bronze); }
+
+  .pg-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    backdrop-filter: blur(10px);
+  }
+
+  .p1 .pg-avatar {
+    width: 56px; height: 56px; font-size: 18px;
+    background: rgba(251,191,36,0.12);
+    border: 1.5px solid rgba(251,191,36,0.35);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(251,191,36,0.12);
+  }
+
+  .p2 .pg-avatar { background: rgba(203,213,225,0.08); border: 1px solid rgba(203,213,225,0.2); color: var(--silver); }
+  .p3 .pg-avatar { background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.2); color: var(--bronze); }
+
+  .pg-name { font-size: 15px; font-weight: 600; }
+  .p1 .pg-name { font-size: 17px; }
+  .pg-venture { font-size: 11px; color: var(--text-3); margin-bottom: 12px; margin-top: 2px; }
+
+  .pg-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .p1 .pg-score { font-size: 48px; color: var(--gold); text-shadow: 0 0 30px rgba(251,191,36,0.2); }
+  .p2 .pg-score { color: var(--silver); }
+  .p3 .pg-score { color: var(--bronze); }
+
+  .pg-dims { display: flex; justify-content: center; gap: 14px; }
+
+  .pgd { text-align: center; }
+  .pgd-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); font-weight: 500; }
+  .pgd-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .pgd-val.s { color: var(--accent-1); }
+  .pgd-val.q { color: var(--accent-3); }
+  .pgd-val.c { color: var(--accent-2); }
+
+  .pg-badges { display: flex; gap: 4px; justify-content: center; margin-top: 12px; }
+
+  .pgb {
+    font-size: 9px; font-weight: 600; padding: 3px 8px; border-radius: 10px;
+    backdrop-filter: blur(8px);
+  }
+
+  .pgb.tp { background: rgba(251,191,36,0.12); color: var(--gold); border: 1px solid rgba(251,191,36,0.25); }
+  .pgb.qf { background: rgba(20,184,166,0.1); color: var(--accent-3); border: 1px solid rgba(20,184,166,0.2); }
+  .pgb.sd { background: rgba(99,102,241,0.1); color: var(--accent-1); border: 1px solid rgba(99,102,241,0.2); }
+  .pgb.tm { background: rgba(236,72,153,0.1); color: var(--accent-2); border: 1px solid rgba(236,72,153,0.2); }
+
+  /* Table */
+  .table-glass {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .tg-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--glass-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tg-header h3 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; }
+  .tg-count { font-size: 11px; color: var(--text-3); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-3);
+    font-weight: 500;
+    border-bottom: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .rk { font-weight: 700; width: 36px; color: var(--text-3); }
+  .rk.r1 { color: var(--gold); }
+  .rk.r2 { color: var(--silver); }
+  .rk.r3 { color: var(--bronze); }
+
+  .uc { display: flex; align-items: center; gap: 10px; }
+
+  .ua {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--text-2); flex-shrink: 0;
+    backdrop-filter: blur(8px);
+  }
+
+  .un { font-weight: 600; font-size: 12px; }
+  .uv { font-size: 10px; color: var(--text-3); }
+
+  .cs {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .ds { font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 500; }
+  .ds.hi { color: var(--accent-3); }
+
+  .bs { display: flex; gap: 3px; }
+
+  .bi {
+    font-size: 8px; font-weight: 600; padding: 2px 6px; border-radius: 8px;
+    backdrop-filter: blur(8px);
+  }
+
+  .bi.tp { background: rgba(251,191,36,0.1); color: var(--gold); }
+  .bi.qf { background: rgba(20,184,166,0.08); color: var(--accent-3); }
+  .bi.sd { background: rgba(99,102,241,0.08); color: var(--accent-1); }
+  .bi.tm { background: rgba(236,72,153,0.08); color: var(--accent-2); }
+
+  .tc { font-weight: 600; font-size: 11px; }
+  .tc.up { color: var(--accent-3); }
+  .tc.dn { color: var(--accent-2); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="bg-orb o1"></div>
+<div class="bg-orb o2"></div>
+<div class="bg-orb o3"></div>
+
+<nav class="sidebar">
+  <div class="sb-brand">
+    <h1>Disrupt Labs</h1>
+    <p>Lay of the Land</p>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-item">Labs Command Center</div>
+    <div class="sb-item active">Leaderboard <span class="glow"></span></div>
+    <div class="sb-item">Venture CC</div>
+    <div class="sb-item">Comparison</div>
+    <div class="sb-gap"></div>
+    <div class="sb-item">Standards</div>
+    <div class="sb-item">Tech Matrix</div>
+    <div class="sb-item">Trends</div>
+    <div class="sb-item">Activity</div>
+    <div class="sb-item">Recommendations</div>
+    <div class="sb-gap"></div>
+    <div class="sb-item">Search</div>
+    <div class="sb-item">Upload</div>
+    <div class="sb-item">Settings</div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title">Leaderboard</div>
+      <div class="tb-period">Feb 2026 &middot; resets in <strong>23d</strong></div>
+    </div>
+    <div class="tb-right">
+      <button class="pill active">Composite</button>
+      <button class="pill">Speed</button>
+      <button class="pill">Quality</button>
+      <button class="pill">Collaboration</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats">
+      <div class="stat-glass"><div class="sg-label">Engineers</div><div class="sg-val">23</div><div class="sg-sub">6 ventures</div></div>
+      <div class="stat-glass"><div class="sg-label">Avg Composite</div><div class="sg-val">72.4</div><div class="sg-sub up">+3.2 vs Jan</div></div>
+      <div class="stat-glass"><div class="sg-label">Badges Earned</div><div class="sg-val">47</div><div class="sg-sub">12 unique</div></div>
+      <div class="stat-glass"><div class="sg-label">Perfect 100s</div><div class="sg-val">3</div><div class="sg-sub">Quality dim</div></div>
+    </div>
+
+    <div class="podium">
+      <div class="pod-glass p2">
+        <div class="pg-rank">#2</div>
+        <div class="pg-avatar">SK</div>
+        <div class="pg-name">Sarah Kim</div>
+        <div class="pg-venture">Wellows</div>
+        <div class="pg-score">89</div>
+        <div class="pg-dims">
+          <div class="pgd"><div class="pgd-label">SPD</div><div class="pgd-val s">82</div></div>
+          <div class="pgd"><div class="pgd-label">QUA</div><div class="pgd-val q">95</div></div>
+          <div class="pgd"><div class="pgd-label">COL</div><div class="pgd-val c">88</div></div>
+        </div>
+        <div class="pg-badges"><span class="pgb qf">Quality</span><span class="pgb tm">Team</span></div>
+      </div>
+      <div class="pod-glass p1">
+        <div class="pg-rank">#1</div>
+        <div class="pg-avatar">MA</div>
+        <div class="pg-name">Mobeen Ahmed</div>
+        <div class="pg-venture">Vettio</div>
+        <div class="pg-score">94</div>
+        <div class="pg-dims">
+          <div class="pgd"><div class="pgd-label">SPD</div><div class="pgd-val s">91</div></div>
+          <div class="pgd"><div class="pgd-label">QUA</div><div class="pgd-val q">97</div></div>
+          <div class="pgd"><div class="pgd-label">COL</div><div class="pgd-val c">92</div></div>
+        </div>
+        <div class="pg-badges"><span class="pgb tp">Top</span><span class="pgb qf">Quality</span><span class="pgb sd">Speed</span></div>
+      </div>
+      <div class="pod-glass p3">
+        <div class="pg-rank">#3</div>
+        <div class="pg-avatar">JR</div>
+        <div class="pg-name">James Rivera</div>
+        <div class="pg-venture">Vettio</div>
+        <div class="pg-score">86</div>
+        <div class="pg-dims">
+          <div class="pgd"><div class="pgd-label">SPD</div><div class="pgd-val s">90</div></div>
+          <div class="pgd"><div class="pgd-label">QUA</div><div class="pgd-val q">78</div></div>
+          <div class="pgd"><div class="pgd-label">COL</div><div class="pgd-val c">85</div></div>
+        </div>
+        <div class="pg-badges"><span class="pgb sd">Speed</span></div>
+      </div>
+    </div>
+
+    <div class="table-glass">
+      <div class="tg-header"><h3>Full Rankings</h3><span class="tg-count">23 engineers</span></div>
+      <table>
+        <thead><tr><th>#</th><th>Engineer</th><th>Composite</th><th>Speed</th><th>Quality</th><th>Collab</th><th>Badges</th><th>Trend</th></tr></thead>
+        <tbody>
+          <tr><td class="rk r1">1</td><td><div class="uc"><div class="ua">MA</div><div><div class="un">Mobeen Ahmed</div><div class="uv">Vettio</div></div></div></td><td class="cs" style="color:var(--gold)">94</td><td class="ds hi">91</td><td class="ds hi">97</td><td class="ds hi">92</td><td class="bs"><span class="bi tp">TOP</span><span class="bi qf">QUA</span><span class="bi sd">SPD</span></td><td class="tc up">+5</td></tr>
+          <tr><td class="rk r2">2</td><td><div class="uc"><div class="ua">SK</div><div><div class="un">Sarah Kim</div><div class="uv">Wellows</div></div></div></td><td class="cs">89</td><td class="ds">82</td><td class="ds hi">95</td><td class="ds hi">88</td><td class="bs"><span class="bi qf">QUA</span><span class="bi tm">TEAM</span></td><td class="tc up">+2</td></tr>
+          <tr><td class="rk r3">3</td><td><div class="uc"><div class="ua">JR</div><div><div class="un">James Rivera</div><div class="uv">Vettio</div></div></div></td><td class="cs">86</td><td class="ds hi">90</td><td class="ds">78</td><td class="ds hi">85</td><td class="bs"><span class="bi sd">SPD</span></td><td class="tc up">+8</td></tr>
+          <tr><td class="rk">4</td><td><div class="uc"><div class="ua">AP</div><div><div class="un">Aisha Patel</div><div class="uv">DigitalForce</div></div></div></td><td class="cs">83</td><td class="ds">75</td><td class="ds hi">92</td><td class="ds hi">84</td><td class="bs"><span class="bi qf">QUA</span></td><td class="tc up">+1</td></tr>
+          <tr><td class="rk">5</td><td><div class="uc"><div class="ua">DL</div><div><div class="un">David Lee</div><div class="uv">Wellows</div></div></div></td><td class="cs">79</td><td class="ds hi">88</td><td class="ds">72</td><td class="ds">70</td><td class="bs"><span class="bi sd">SPD</span></td><td class="tc dn">-3</td></tr>
+          <tr><td class="rk">6</td><td><div class="uc"><div class="ua">MT</div><div><div class="un">Maria Torres</div><div class="uv">DigitalForce</div></div></div></td><td class="cs">76</td><td class="ds">70</td><td class="ds">80</td><td class="ds hi">82</td><td class="bs"><span class="bi tm">TEAM</span></td><td class="tc up">+6</td></tr>
+          <tr><td class="rk">7</td><td><div class="uc"><div class="ua">RN</div><div><div class="un">Raj Nair</div><div class="uv">Vettio</div></div></div></td><td class="cs">74</td><td class="ds">68</td><td class="ds">76</td><td class="ds">78</td><td class="bs"></td><td class="tc up">+2</td></tr>
+          <tr><td class="rk">8</td><td><div class="uc"><div class="ua">EW</div><div><div class="un">Emma Wilson</div><div class="uv">Wellows</div></div></div></td><td class="cs">68</td><td class="ds">65</td><td class="ds">70</td><td class="ds">72</td><td class="bs"></td><td class="tc dn">-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

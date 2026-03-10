@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V1: Terminus — Leaderboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap');
+
+  /* ===== DARK THEME ===== */
+  [data-theme="dark"] {
+    --bg-primary: #0a0a0b;
+    --bg-secondary: #111113;
+    --bg-tertiary: #18181b;
+    --bg-hover: #1e1e22;
+    --border: #27272a;
+    --border-subtle: #1e1e22;
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #52525b;
+    --accent-blue: #3b82f6;
+    --accent-green: #22c55e;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-purple: #a855f7;
+    --gold: #eab308;
+    --silver: #94a3b8;
+    --bronze: #d97706;
+    --badge-tp-bg: rgba(234,179,8,0.06);
+    --badge-tp-border: rgba(234,179,8,0.3);
+    --badge-qf-bg: rgba(34,197,94,0.06);
+    --badge-qf-border: rgba(34,197,94,0.3);
+    --badge-sd-bg: rgba(59,130,246,0.06);
+    --badge-sd-border: rgba(59,130,246,0.3);
+    --badge-tm-bg: rgba(168,85,247,0.06);
+    --badge-tm-border: rgba(168,85,247,0.3);
+    --active-btn-bg: rgba(59,130,246,0.06);
+    --pod-gold-bg: rgba(234,179,8,0.12);
+    --pod-gold-border: rgba(234,179,8,0.25);
+    --pod-silver-bg: rgba(148,163,184,0.1);
+    --pod-silver-border: rgba(148,163,184,0.2);
+    --pod-bronze-bg: rgba(217,119,6,0.1);
+    --pod-bronze-border: rgba(217,119,6,0.2);
+    --scrollbar-track: #0a0a0b;
+    --scrollbar-thumb: #27272a;
+    --toggle-bg: #27272a;
+    --toggle-knob: #fafafa;
+    --toggle-icon: #52525b;
+  }
+
+  /* ===== LIGHT THEME ===== */
+  [data-theme="light"] {
+    --bg-primary: #f4f4f5;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f9f9fa;
+    --bg-hover: #f0f0f2;
+    --border: #e4e4e7;
+    --border-subtle: #f0f0f2;
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-muted: #a1a1aa;
+    --accent-blue: #2563eb;
+    --accent-green: #16a34a;
+    --accent-amber: #d97706;
+    --accent-red: #dc2626;
+    --accent-purple: #7c3aed;
+    --gold: #a16207;
+    --silver: #475569;
+    --bronze: #9a3412;
+    --badge-tp-bg: rgba(161,98,7,0.08);
+    --badge-tp-border: rgba(161,98,7,0.2);
+    --badge-qf-bg: rgba(22,163,74,0.08);
+    --badge-qf-border: rgba(22,163,74,0.2);
+    --badge-sd-bg: rgba(37,99,235,0.08);
+    --badge-sd-border: rgba(37,99,235,0.2);
+    --badge-tm-bg: rgba(124,58,237,0.08);
+    --badge-tm-border: rgba(124,58,237,0.2);
+    --active-btn-bg: rgba(37,99,235,0.06);
+    --pod-gold-bg: rgba(161,98,7,0.08);
+    --pod-gold-border: rgba(161,98,7,0.18);
+    --pod-silver-bg: rgba(71,85,105,0.06);
+    --pod-silver-border: rgba(71,85,105,0.15);
+    --pod-bronze-bg: rgba(154,52,18,0.06);
+    --pod-bronze-border: rgba(154,52,18,0.15);
+    --scrollbar-track: #f4f4f5;
+    --scrollbar-thumb: #d4d4d8;
+    --toggle-bg: #e4e4e7;
+    --toggle-knob: #09090b;
+    --toggle-icon: #a1a1aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 200px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  .sidebar-logo {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sidebar-logo span { color: var(--accent-blue); }
+
+  /* Theme Toggle */
+  .theme-toggle {
+    width: 36px;
+    height: 20px;
+    background: var(--toggle-bg);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    border: none;
+    transition: background 0.25s;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--toggle-knob);
+    transition: transform 0.25s, background 0.25s;
+  }
+
+  [data-theme="light"] .theme-toggle::before {
+    transform: translateX(16px);
+  }
+
+  .theme-toggle-icons {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px;
+    font-size: 10px;
+    pointer-events: none;
+    color: var(--toggle-icon);
+  }
+
+  .nav { padding: 8px; flex: 1; overflow-y: auto; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.1s;
+    font-weight: 400;
+  }
+
+  .nav-item:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .nav-item.active { color: var(--text-primary); background: var(--bg-tertiary); }
+  .nav-item .num { width: 16px; font-size: 10px; color: var(--text-muted); font-weight: 300; }
+  .nav-item.active .num { color: var(--accent-blue); }
+
+  .nav-sep { height: 1px; background: var(--border-subtle); margin: 6px 8px; }
+
+  .nav-item .new-dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent-blue);
+    margin-left: auto; flex-shrink: 0;
+  }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-secondary);
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .topbar-period {
+    font-size: 10px;
+    color: var(--text-muted);
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+
+  .topbar-period strong { color: var(--accent-amber); font-weight: 500; }
+
+  .topbar-right { display: flex; gap: 6px; }
+
+  .dim-btn {
+    padding: 4px 10px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+
+  .dim-btn:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+  .dim-btn.active { border-color: var(--accent-blue); color: var(--accent-blue); background: var(--active-btn-bg); }
+
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-bottom: 16px; background: var(--border); border-radius: 6px; overflow: hidden; }
+
+  .stat-card { background: var(--bg-secondary); padding: 14px 16px; transition: background 0.25s; }
+  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+  .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -1px; }
+  .stat-sub { font-size: 10px; color: var(--text-muted); margin-top: 3px; font-weight: 300; }
+  .stat-sub.up { color: var(--accent-green); }
+
+  /* Podium */
+  .podium-strip {
+    display: flex;
+    gap: 1px;
+    margin-bottom: 16px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .pod {
+    flex: 1;
+    background: var(--bg-secondary);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    transition: background 0.25s;
+  }
+
+  .pod::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .pod.p1::before { background: var(--gold); }
+  .pod.p2::before { background: var(--silver); }
+  .pod.p3::before { background: var(--bronze); }
+
+  .pod-rank {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -2px;
+    width: 32px;
+  }
+
+  .pod.p1 .pod-rank { color: var(--gold); }
+  .pod.p2 .pod-rank { color: var(--silver); }
+  .pod.p3 .pod-rank { color: var(--bronze); }
+
+  .pod-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .pod.p1 .pod-avatar { background: var(--pod-gold-bg); color: var(--gold); border: 1px solid var(--pod-gold-border); }
+  .pod.p2 .pod-avatar { background: var(--pod-silver-bg); color: var(--silver); border: 1px solid var(--pod-silver-border); }
+  .pod.p3 .pod-avatar { background: var(--pod-bronze-bg); color: var(--bronze); border: 1px solid var(--pod-bronze-border); }
+
+  .pod-info { flex: 1; min-width: 0; }
+  .pod-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pod-venture { font-size: 10px; color: var(--text-muted); font-weight: 300; }
+
+  .pod-score { text-align: right; }
+  .pod-score-val { font-size: 24px; font-weight: 800; letter-spacing: -1px; }
+  .pod.p1 .pod-score-val { color: var(--gold); }
+  .pod.p2 .pod-score-val { color: var(--text-primary); }
+  .pod.p3 .pod-score-val { color: var(--text-primary); }
+
+  .pod-dims { display: flex; gap: 8px; margin-top: 3px; }
+  .pod-dim { font-size: 9px; color: var(--text-muted); font-weight: 300; }
+  .pod-dim span { font-weight: 500; }
+  .pod-dim.s span { color: var(--accent-blue); }
+  .pod-dim.q span { color: var(--accent-green); }
+  .pod-dim.c span { color: var(--accent-purple); }
+
+  /* Table */
+  .table-wrap {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    position: sticky;
+    top: 0;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.25s;
+  }
+
+  thead th:hover { color: var(--text-secondary); }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 11px;
+    font-weight: 400;
+    transition: border-color 0.25s;
+  }
+
+  tbody tr:hover { background: var(--bg-hover); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .rank-cell { width: 40px; font-weight: 600; color: var(--text-muted); }
+  .rank-cell.r1 { color: var(--gold); }
+  .rank-cell.r2 { color: var(--silver); }
+  .rank-cell.r3 { color: var(--bronze); }
+
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+
+  .user-av {
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--bg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  .user-name { font-weight: 500; color: var(--text-primary); }
+  .user-venture { font-size: 10px; color: var(--text-muted); font-weight: 300; }
+
+  .score-cell { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .score-cell .bar {
+    width: 48px;
+    height: 3px;
+    background: var(--bg-tertiary);
+    border-radius: 2px;
+    margin-top: 3px;
+    overflow: hidden;
+  }
+
+  .score-cell .bar-fill { height: 100%; border-radius: 2px; }
+
+  .dim-score { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-weight: 400; }
+  .dim-score.high { color: var(--accent-green); }
+  .dim-score.mid { color: var(--text-secondary); }
+  .dim-score.low { color: var(--accent-red); }
+
+  .badges-cell { display: flex; gap: 4px; }
+
+  .badge-tag {
+    font-size: 8px;
+    padding: 2px 5px;
+    border-radius: 2px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .badge-tag.tp { color: var(--gold); border-color: var(--badge-tp-border); background: var(--badge-tp-bg); }
+  .badge-tag.qf { color: var(--accent-green); border-color: var(--badge-qf-border); background: var(--badge-qf-bg); }
+  .badge-tag.sd { color: var(--accent-blue); border-color: var(--badge-sd-border); background: var(--badge-sd-bg); }
+  .badge-tag.tm { color: var(--accent-purple); border-color: var(--badge-tm-border); background: var(--badge-tm-bg); }
+
+  .trend-cell { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .trend-cell.up { color: var(--accent-green); }
+  .trend-cell.down { color: var(--accent-red); }
+  .trend-cell.flat { color: var(--text-muted); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+  /* Smooth transitions for all themed elements */
+  .sidebar, .topbar, .stat-card, .pod, .table-wrap, thead th, .user-av, .nav-item, .dim-btn, .topbar-period, .badge-tag {
+    transition: background 0.25s, border-color 0.25s, color 0.15s;
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div><span>DL</span> DISRUPT LABS</div>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+      <div class="theme-toggle-icons">
+        <span>D</span>
+        <span>L</span>
+      </div>
+    </button>
+  </div>
+  <div class="nav">
+    <div class="nav-item"><span class="num">01</span> Labs CC</div>
+    <div class="nav-item active"><span class="num">--</span> Leaderboard <span class="new-dot"></span></div>
+    <div class="nav-item"><span class="num">02</span> Venture CC</div>
+    <div class="nav-item"><span class="num">03</span> Compare</div>
+    <div class="nav-sep"></div>
+    <div class="nav-item"><span class="num">04</span> Standards</div>
+    <div class="nav-item"><span class="num">05</span> Tech Matrix</div>
+    <div class="nav-item"><span class="num">06</span> Trends</div>
+    <div class="nav-item"><span class="num">07</span> Activity</div>
+    <div class="nav-item"><span class="num">08</span> Recs</div>
+    <div class="nav-sep"></div>
+    <div class="nav-item"><span class="num">09</span> Search</div>
+    <div class="nav-item"><span class="num">10</span> Upload</div>
+    <div class="nav-item"><span class="num">11</span> Settings</div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">LEADERBOARD</div>
+      <div class="topbar-period">FEB 2026 &middot; resets in <strong>23d</strong></div>
+    </div>
+    <div class="topbar-right">
+      <button class="dim-btn active">composite</button>
+      <button class="dim-btn">speed</button>
+      <button class="dim-btn">quality</button>
+      <button class="dim-btn">collab</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Engineers</div>
+        <div class="stat-value">23</div>
+        <div class="stat-sub">6 ventures</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Composite</div>
+        <div class="stat-value" style="color:var(--accent-blue)">72.4</div>
+        <div class="stat-sub up">+3.2 vs jan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Badges This Month</div>
+        <div class="stat-value" style="color:var(--accent-amber)">47</div>
+        <div class="stat-sub">12 unique</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Perfect 100s</div>
+        <div class="stat-value" style="color:var(--accent-green)">3</div>
+        <div class="stat-sub">quality dim</div>
+      </div>
+    </div>
+
+    <!-- Podium -->
+    <div class="podium-strip">
+      <div class="pod p1">
+        <div class="pod-rank">1</div>
+        <div class="pod-avatar">MA</div>
+        <div class="pod-info">
+          <div class="pod-name">Mobeen Ahmed</div>
+          <div class="pod-venture">Vettio</div>
+        </div>
+        <div class="pod-score">
+          <div class="pod-score-val">94</div>
+          <div class="pod-dims">
+            <div class="pod-dim s">S:<span>91</span></div>
+            <div class="pod-dim q">Q:<span>97</span></div>
+            <div class="pod-dim c">C:<span>92</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pod p2">
+        <div class="pod-rank">2</div>
+        <div class="pod-avatar">SK</div>
+        <div class="pod-info">
+          <div class="pod-name">Sarah Kim</div>
+          <div class="pod-venture">Wellows</div>
+        </div>
+        <div class="pod-score">
+          <div class="pod-score-val">89</div>
+          <div class="pod-dims">
+            <div class="pod-dim s">S:<span>82</span></div>
+            <div class="pod-dim q">Q:<span>95</span></div>
+            <div class="pod-dim c">C:<span>88</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pod p3">
+        <div class="pod-rank">3</div>
+        <div class="pod-avatar">JR</div>
+        <div class="pod-info">
+          <div class="pod-name">James Rivera</div>
+          <div class="pod-venture">Vettio</div>
+        </div>
+        <div class="pod-score">
+          <div class="pod-score-val">86</div>
+          <div class="pod-dims">
+            <div class="pod-dim s">S:<span>90</span></div>
+            <div class="pod-dim q">Q:<span>78</span></div>
+            <div class="pod-dim c">C:<span>85</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Engineer</th>
+            <th>Composite</th>
+            <th>Speed</th>
+            <th>Quality</th>
+            <th>Collab</th>
+            <th>Badges</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rank-cell r1">1</td>
+            <td><div class="user-cell"><div class="user-av">MA</div><div><div class="user-name">Mobeen Ahmed</div><div class="user-venture">Vettio</div></div></div></td>
+            <td class="score-cell" style="color:var(--gold)">94<div class="bar"><div class="bar-fill" style="width:94%;background:var(--gold)"></div></div></td>
+            <td class="dim-score high">91</td>
+            <td class="dim-score high">97</td>
+            <td class="dim-score high">92</td>
+            <td class="badges-cell"><span class="badge-tag tp">TOP</span><span class="badge-tag qf">QUA</span><span class="badge-tag sd">SPD</span></td>
+            <td class="trend-cell up">+5</td>
+          </tr>
+          <tr>
+            <td class="rank-cell r2">2</td>
+            <td><div class="user-cell"><div class="user-av">SK</div><div><div class="user-name">Sarah Kim</div><div class="user-venture">Wellows</div></div></div></td>
+            <td class="score-cell">89<div class="bar"><div class="bar-fill" style="width:89%;background:var(--silver)"></div></div></td>
+            <td class="dim-score mid">82</td>
+            <td class="dim-score high">95</td>
+            <td class="dim-score high">88</td>
+            <td class="badges-cell"><span class="badge-tag qf">QUA</span><span class="badge-tag tm">TEAM</span></td>
+            <td class="trend-cell up">+2</td>
+          </tr>
+          <tr>
+            <td class="rank-cell r3">3</td>
+            <td><div class="user-cell"><div class="user-av">JR</div><div><div class="user-name">James Rivera</div><div class="user-venture">Vettio</div></div></div></td>
+            <td class="score-cell">86<div class="bar"><div class="bar-fill" style="width:86%;background:var(--bronze)"></div></div></td>
+            <td class="dim-score high">90</td>
+            <td class="dim-score mid">78</td>
+            <td class="dim-score high">85</td>
+            <td class="badges-cell"><span class="badge-tag sd">SPD</span></td>
+            <td class="trend-cell up">+8</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">4</td>
+            <td><div class="user-cell"><div class="user-av">AP</div><div><div class="user-name">Aisha Patel</div><div class="user-venture">DigitalForce</div></div></div></td>
+            <td class="score-cell" style="color:var(--accent-blue)">83<div class="bar"><div class="bar-fill" style="width:83%;background:var(--accent-blue)"></div></div></td>
+            <td class="dim-score mid">75</td>
+            <td class="dim-score high">92</td>
+            <td class="dim-score high">84</td>
+            <td class="badges-cell"><span class="badge-tag qf">QUA</span></td>
+            <td class="trend-cell up">+1</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">5</td>
+            <td><div class="user-cell"><div class="user-av">DL</div><div><div class="user-name">David Lee</div><div class="user-venture">Wellows</div></div></div></td>
+            <td class="score-cell" style="color:var(--accent-blue)">79<div class="bar"><div class="bar-fill" style="width:79%;background:var(--accent-blue)"></div></div></td>
+            <td class="dim-score high">88</td>
+            <td class="dim-score mid">72</td>
+            <td class="dim-score mid">70</td>
+            <td class="badges-cell"><span class="badge-tag sd">SPD</span></td>
+            <td class="trend-cell down">-3</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">6</td>
+            <td><div class="user-cell"><div class="user-av">MT</div><div><div class="user-name">Maria Torres</div><div class="user-venture">DigitalForce</div></div></div></td>
+            <td class="score-cell">76<div class="bar"><div class="bar-fill" style="width:76%;background:var(--text-muted)"></div></div></td>
+            <td class="dim-score mid">70</td>
+            <td class="dim-score mid">80</td>
+            <td class="dim-score high">82</td>
+            <td class="badges-cell"><span class="badge-tag tm">TEAM</span></td>
+            <td class="trend-cell up">+6</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">7</td>
+            <td><div class="user-cell"><div class="user-av">RN</div><div><div class="user-name">Raj Nair</div><div class="user-venture">Vettio</div></div></div></td>
+            <td class="score-cell">74<div class="bar"><div class="bar-fill" style="width:74%;background:var(--text-muted)"></div></div></td>
+            <td class="dim-score mid">68</td>
+            <td class="dim-score mid">76</td>
+            <td class="dim-score mid">78</td>
+            <td class="badges-cell"></td>
+            <td class="trend-cell up">+2</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">8</td>
+            <td><div class="user-cell"><div class="user-av">EW</div><div><div class="user-name">Emma Wilson</div><div class="user-venture">Wellows</div></div></div></td>
+            <td class="score-cell">68<div class="bar"><div class="bar-fill" style="width:68%;background:var(--text-muted)"></div></div></td>
+            <td class="dim-score mid">65</td>
+            <td class="dim-score mid">70</td>
+            <td class="dim-score mid">72</td>
+            <td class="badges-cell"></td>
+            <td class="trend-cell down">-1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  }
+
+  // Restore saved preference
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+</script>
+
+</body>
+</html>

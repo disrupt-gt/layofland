@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V2: Atelier — Light SaaS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Fraunces:wght@600;700;800;900&display=swap');
+
+  :root {
+    --bg: #faf9f7;
+    --bg-card: #ffffff;
+    --bg-sidebar: #1a1a1f;
+    --border: #e8e5e0;
+    --border-strong: #d4d0c8;
+    --text: #1a1a1f;
+    --text-secondary: #6b6560;
+    --text-muted: #a39e96;
+    --accent: #e85d26;
+    --accent-light: #fff3ee;
+    --blue: #2563eb;
+    --green: #16a34a;
+    --purple: #7c3aed;
+    --gold: #ca8a04;
+    --silver: #64748b;
+    --bronze: #c2410c;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Sidebar — dark contrast */
+  .sidebar {
+    width: 220px;
+    background: var(--bg-sidebar);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-brand h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  .nav { padding: 12px; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+
+  .nav-item:hover { color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.04); }
+
+  .nav-item.active {
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+    font-weight: 500;
+  }
+
+  .nav-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: auto; }
+
+  .nav-gap { height: 8px; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Header */
+  .header {
+    padding: 24px 32px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .header-left h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .period-badge {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .reset-badge {
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .dim-pills { display: flex; gap: 6px; margin-top: 8px; }
+
+  .dim-pill {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .dim-pill:hover { border-color: var(--border-strong); }
+  .dim-pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 24px 32px; }
+
+  /* Summary Cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .summary-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sc-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .sc-value {
+    font-family: 'Fraunces', serif;
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 6px;
+    letter-spacing: -0.03em;
+  }
+
+  .sc-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .sc-sub.up { color: var(--green); }
+
+  /* Podium Cards */
+  .podium-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .pod-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pod-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  .pod-card.p1::before { background: linear-gradient(90deg, var(--gold), #fbbf24); }
+  .pod-card.p2::before { background: linear-gradient(90deg, var(--silver), #94a3b8); }
+  .pod-card.p3::before { background: linear-gradient(90deg, var(--bronze), #ea580c); }
+
+  .pod-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .p1 .pod-rank-badge { background: #fef3c7; color: var(--gold); }
+  .p2 .pod-rank-badge { background: #f1f5f9; color: var(--silver); }
+  .p3 .pod-rank-badge { background: #fff7ed; color: var(--bronze); }
+
+  .pod-avatar-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .p1 .pod-avatar-wrap { background: #fef3c7; color: var(--gold); border: 2px solid #fde68a; }
+  .p2 .pod-avatar-wrap { background: #f1f5f9; color: var(--silver); border: 2px solid #e2e8f0; }
+  .p3 .pod-avatar-wrap { background: #fff7ed; color: var(--bronze); border: 2px solid #fed7aa; }
+
+  .pod-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .pod-venture-tag { font-size: 11px; color: var(--text-muted); margin-bottom: 14px; }
+
+  .pod-big-score {
+    font-family: 'Fraunces', serif;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .p1 .pod-big-score { color: var(--gold); }
+  .p2 .pod-big-score { color: var(--silver); }
+  .p3 .pod-big-score { color: var(--bronze); }
+
+  .pod-dim-row { display: flex; justify-content: center; gap: 14px; }
+
+  .pod-dim-item { text-align: center; }
+  .pod-dim-label { font-size: 9px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; font-weight: 500; }
+  .pod-dim-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .pod-dim-val.speed { color: var(--blue); }
+  .pod-dim-val.quality { color: var(--green); }
+  .pod-dim-val.collab { color: var(--purple); }
+
+  .pod-badges-row { display: flex; gap: 4px; justify-content: center; margin-top: 12px; }
+
+  .pbadge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .pbadge.tp { background: #fef3c7; color: #92400e; }
+  .pbadge.qf { background: #dcfce7; color: #166534; }
+  .pbadge.sd { background: #dbeafe; color: #1e40af; }
+  .pbadge.tm { background: #ede9fe; color: #5b21b6; }
+
+  /* Ranking Table */
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .table-header h3 { font-size: 14px; font-weight: 600; }
+  .table-count { font-size: 12px; color: var(--text-muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border);
+    background: #faf9f7;
+  }
+
+  tbody td {
+    padding: 14px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #f2f0ec;
+  }
+
+  tbody tr:hover { background: #faf9f7; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .rank { font-weight: 700; color: var(--text-muted); width: 36px; }
+  .rank.r1 { color: var(--gold); }
+  .rank.r2 { color: var(--silver); }
+  .rank.r3 { color: var(--bronze); }
+
+  .eng-cell { display: flex; align-items: center; gap: 12px; }
+
+  .eng-av {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    background: #f1f5f9; color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .eng-name { font-weight: 600; font-size: 13px; }
+  .eng-venture { font-size: 11px; color: var(--text-muted); }
+
+  .comp-score {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .dim-val { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .dim-val.h { color: var(--green); }
+  .dim-val.m { color: var(--text-secondary); }
+  .dim-val.l { color: var(--accent); }
+
+  .t-badges { display: flex; gap: 4px; }
+
+  .t-badge {
+    font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 8px;
+  }
+
+  .t-badge.tp { background: #fef3c7; color: #92400e; }
+  .t-badge.qf { background: #dcfce7; color: #166534; }
+  .t-badge.sd { background: #dbeafe; color: #1e40af; }
+  .t-badge.tm { background: #ede9fe; color: #5b21b6; }
+
+  .trend { font-weight: 600; font-size: 12px; }
+  .trend.up { color: var(--green); }
+  .trend.down { color: var(--accent); }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h1>Disrupt Labs</h1>
+    <p>Lay of the Land</p>
+  </div>
+  <div class="nav">
+    <div class="nav-item">Labs Command Center</div>
+    <div class="nav-item active">Leaderboard <span class="dot"></span></div>
+    <div class="nav-item">Venture Command Center</div>
+    <div class="nav-item">Comparison</div>
+    <div class="nav-gap"></div>
+    <div class="nav-item">Standards Compliance</div>
+    <div class="nav-item">Tech Matrix</div>
+    <div class="nav-item">Trends & Changes</div>
+    <div class="nav-item">Activity</div>
+    <div class="nav-item">Recommendations</div>
+    <div class="nav-gap"></div>
+    <div class="nav-item">Search</div>
+    <div class="nav-item">Upload</div>
+    <div class="nav-item">Settings</div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <h1>Leaderboard</h1>
+      <div class="header-meta">
+        <span class="period-badge">February 2026</span>
+        <span class="reset-badge">Resets in 23 days</span>
+      </div>
+    </div>
+    <div class="dim-pills">
+      <div class="dim-pill active">Composite</div>
+      <div class="dim-pill">Speed</div>
+      <div class="dim-pill">Quality</div>
+      <div class="dim-pill">Collaboration</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="summary-grid">
+      <div class="summary-card"><div class="sc-label">Total Engineers</div><div class="sc-value">23</div><div class="sc-sub">Across 6 ventures</div></div>
+      <div class="summary-card"><div class="sc-label">Avg Composite</div><div class="sc-value" style="color:var(--blue)">72.4</div><div class="sc-sub up">+3.2 vs January</div></div>
+      <div class="summary-card"><div class="sc-label">Badges Earned</div><div class="sc-value" style="color:var(--gold)">47</div><div class="sc-sub">12 unique types</div></div>
+      <div class="summary-card"><div class="sc-label">Perfect Scores</div><div class="sc-value" style="color:var(--green)">3</div><div class="sc-sub">In Quality dimension</div></div>
+    </div>
+
+    <div class="podium-row">
+      <div class="pod-card p2">
+        <div class="pod-rank-badge">2</div>
+        <div class="pod-avatar-wrap">SK</div>
+        <div class="pod-name">Sarah Kim</div>
+        <div class="pod-venture-tag">Wellows</div>
+        <div class="pod-big-score">89</div>
+        <div class="pod-dim-row">
+          <div class="pod-dim-item"><div class="pod-dim-label">Speed</div><div class="pod-dim-val speed">82</div></div>
+          <div class="pod-dim-item"><div class="pod-dim-label">Quality</div><div class="pod-dim-val quality">95</div></div>
+          <div class="pod-dim-item"><div class="pod-dim-label">Collab</div><div class="pod-dim-val collab">88</div></div>
+        </div>
+        <div class="pod-badges-row"><span class="pbadge qf">Quality First</span><span class="pbadge tm">Team Player</span></div>
+      </div>
+      <div class="pod-card p1">
+        <div class="pod-rank-badge">1</div>
+        <div class="pod-avatar-wrap">MA</div>
+        <div class="pod-name">Mobeen Ahmed</div>
+        <div class="pod-venture-tag">Vettio</div>
+        <div class="pod-big-score">94</div>
+        <div class="pod-dim-row">
+          <div class="pod-dim-item"><div class="pod-dim-label">Speed</div><div class="pod-dim-val speed">91</div></div>
+          <div class="pod-dim-item"><div class="pod-dim-label">Quality</div><div class="pod-dim-val quality">97</div></div>
+          <div class="pod-dim-item"><div class="pod-dim-label">Collab</div><div class="pod-dim-val collab">92</div></div>
+        </div>
+        <div class="pod-badges-row"><span class="pbadge tp">Top Performer</span><span class="pbadge qf">Quality First</span><span class="pbadge sd">Speed Demon</span></div>
+      </div>
+      <div class="pod-card p3">
+        <div class="pod-rank-badge">3</div>
+        <div class="pod-avatar-wrap">JR</div>
+        <div class="pod-name">James Rivera</div>
+        <div class="pod-venture-tag">Vettio</div>
+        <div class="pod-big-score">86</div>
+        <div class="pod-dim-row">
+          <div class="pod-dim-item"><div class="pod-dim-label">Speed</div><div class="pod-dim-val speed">90</div></div>
+          <div class="pod-dim-item"><div class="pod-dim-label">Quality</div><div class="pod-dim-val quality">78</div></div>
+          <div class="pod-dim-item"><div class="pod-dim-label">Collab</div><div class="pod-dim-val collab">85</div></div>
+        </div>
+        <div class="pod-badges-row"><span class="pbadge sd">Speed Demon</span></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>All Engineers</h3>
+        <span class="table-count">23 engineers</span>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Engineer</th><th>Composite</th><th>Speed</th><th>Quality</th><th>Collab</th><th>Badges</th><th>Trend</th></tr></thead>
+        <tbody>
+          <tr><td class="rank r1">1</td><td><div class="eng-cell"><div class="eng-av">MA</div><div><div class="eng-name">Mobeen Ahmed</div><div class="eng-venture">Vettio</div></div></div></td><td class="comp-score" style="color:var(--gold)">94</td><td class="dim-val h">91</td><td class="dim-val h">97</td><td class="dim-val h">92</td><td class="t-badges"><span class="t-badge tp">TOP</span><span class="t-badge qf">QUA</span><span class="t-badge sd">SPD</span></td><td class="trend up">+5</td></tr>
+          <tr><td class="rank r2">2</td><td><div class="eng-cell"><div class="eng-av">SK</div><div><div class="eng-name">Sarah Kim</div><div class="eng-venture">Wellows</div></div></div></td><td class="comp-score">89</td><td class="dim-val m">82</td><td class="dim-val h">95</td><td class="dim-val h">88</td><td class="t-badges"><span class="t-badge qf">QUA</span><span class="t-badge tm">TEAM</span></td><td class="trend up">+2</td></tr>
+          <tr><td class="rank r3">3</td><td><div class="eng-cell"><div class="eng-av">JR</div><div><div class="eng-name">James Rivera</div><div class="eng-venture">Vettio</div></div></div></td><td class="comp-score">86</td><td class="dim-val h">90</td><td class="dim-val m">78</td><td class="dim-val h">85</td><td class="t-badges"><span class="t-badge sd">SPD</span></td><td class="trend up">+8</td></tr>
+          <tr><td class="rank">4</td><td><div class="eng-cell"><div class="eng-av">AP</div><div><div class="eng-name">Aisha Patel</div><div class="eng-venture">DigitalForce</div></div></div></td><td class="comp-score">83</td><td class="dim-val m">75</td><td class="dim-val h">92</td><td class="dim-val h">84</td><td class="t-badges"><span class="t-badge qf">QUA</span></td><td class="trend up">+1</td></tr>
+          <tr><td class="rank">5</td><td><div class="eng-cell"><div class="eng-av">DL</div><div><div class="eng-name">David Lee</div><div class="eng-venture">Wellows</div></div></div></td><td class="comp-score">79</td><td class="dim-val h">88</td><td class="dim-val m">72</td><td class="dim-val m">70</td><td class="t-badges"><span class="t-badge sd">SPD</span></td><td class="trend down">-3</td></tr>
+          <tr><td class="rank">6</td><td><div class="eng-cell"><div class="eng-av">MT</div><div><div class="eng-name">Maria Torres</div><div class="eng-venture">DigitalForce</div></div></div></td><td class="comp-score">76</td><td class="dim-val m">70</td><td class="dim-val m">80</td><td class="dim-val h">82</td><td class="t-badges"><span class="t-badge tm">TEAM</span></td><td class="trend up">+6</td></tr>
+          <tr><td class="rank">7</td><td><div class="eng-cell"><div class="eng-av">RN</div><div><div class="eng-name">Raj Nair</div><div class="eng-venture">Vettio</div></div></div></td><td class="comp-score">74</td><td class="dim-val m">68</td><td class="dim-val m">76</td><td class="dim-val m">78</td><td class="t-badges"></td><td class="trend up">+2</td></tr>
+          <tr><td class="rank">8</td><td><div class="eng-cell"><div class="eng-av">EW</div><div><div class="eng-name">Emma Wilson</div><div class="eng-venture">Wellows</div></div></div></td><td class="comp-score">68</td><td class="dim-val m">65</td><td class="dim-val m">70</td><td class="dim-val m">72</td><td class="t-badges"></td><td class="trend down">-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

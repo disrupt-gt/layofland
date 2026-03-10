@@ -1,0 +1,176 @@
+{
+  "metadata": {
+    "repo_url": "https://github.com/disrupt-gt/vettio-arg-backend",
+    "repo_name": "vettio-arg-backend",
+    "default_branch": "main",
+    "analyzed_at": "2026-02-16T11:30:56Z",
+    "commit_sha": "f5c03929223ed2a8a2e7cbadcada3ccb285d84b1"
+  },
+  "developer_tools": {
+    "development_environment": {
+      "languages": [
+        "Python",
+        "TypeScript",
+        "JavaScript"
+      ],
+      "package_managers": [
+        "pip",
+        "npm"
+      ],
+      "formatting_linting": [
+        "black",
+        "isort",
+        "flake8",
+        "eslint",
+        "prettier"
+      ]
+    },
+    "code_quality_testing": {
+      "test_frameworks": [
+        "pytest",
+        "pytest-asyncio",
+        "playwright"
+      ],
+      "coverage_tools": [
+        "pytest-cov",
+        "coverage.py"
+      ],
+      "static_analysis": [
+        "mypy",
+        "eslint",
+        "typescript"
+      ]
+    },
+    "source_control": {
+      "platform": "GitHub",
+      "repo_strategy": "monorepo",
+      "branching_strategy": "trunk-based",
+      "pr_policies": "CI checks required via GitHub Actions, no review requirement detected"
+    },
+    "cicd_deployment": {
+      "cicd_tools": [
+        "GitHub Actions"
+      ],
+      "feature_flags": [],
+      "ab_testing": [
+        "PostHog"
+      ]
+    },
+    "infrastructure_platform": {
+      "cloud_providers": [
+        "AWS"
+      ],
+      "containerization": [
+        "Docker",
+        "Docker Compose"
+      ],
+      "serverless": [],
+      "iac_tools": [],
+      "config_management": [],
+      "environments": [
+        "development",
+        "staging",
+        "production"
+      ]
+    },
+    "observability_reliability": {
+      "logging": [
+        "structlog"
+      ],
+      "metrics_monitoring": [
+        "prometheus-client",
+        "PostHog"
+      ],
+      "error_tracking": []
+    },
+    "data_messaging": {
+      "etl_elt": [],
+      "data_orchestration": [],
+      "message_queues": [
+        "Redis"
+      ],
+      "task_queues": [
+        "Celery"
+      ],
+      "job_schedulers": [
+        "Celery Beat"
+      ],
+      "cron_schedulers": [
+        "Celery Beat"
+      ],
+      "background_workers": [
+        "Celery"
+      ]
+    }
+  },
+  "ai_capabilities": {
+    "ai_development_stack": {
+      "llm_orchestration": [
+        "Custom LLM Orchestrator",
+        "Jinja2 template-based prompt engine"
+      ],
+      "llm_models": [
+        "OpenAI GPT-4",
+        "OpenAI GPT-4o",
+        "OpenAI GPT-4o-mini",
+        "OpenAI GPT-5",
+        "OpenAI GPT-5.1",
+        "OpenAI gpt-4-turbo-preview",
+        "Anthropic Claude"
+      ],
+      "prompt_management": [
+        "Custom Jinja2 templates (backend/app/ai/templates/)",
+        "Template caching and inheritance",
+        "Context validation",
+        "Variable extraction"
+      ],
+      "vector_databases": [
+        "Redis (caching layer)"
+      ],
+      "agent_frameworks": [
+        "Custom conversation context management",
+        "Custom state manager"
+      ],
+      "state_machines": [
+        "Custom ConversationContext dataclass",
+        "CircuitBreakerState enum",
+        "ConversationStateManager"
+      ],
+      "mcp_tools": [
+        "OpenAI web_search tool",
+        "Figma MCP (mentioned in package.json)"
+      ],
+      "agent_architecture_type": [
+        "ReAct (Reasoning and Acting) - via OpenAI structured outputs",
+        "Tool-use (OpenAI responses.parse with tools)"
+      ]
+    },
+    "memory_architecture": {
+      "short_term_memory": "Conversation buffers stored in ConversationContext with message history; session-based storage with up to 10 recent messages configurable",
+      "long_term_memory": "PostgreSQL via SQLAlchemy 2.0 for conversation persistence; Firestore for document storage",
+      "session_based_memory": "Redis (5.0.1) for session caching; Session claims table in PostgreSQL",
+      "project_based_memory": "Firestore Firestore for user project context; PostgreSQL tables for recruiter conversation state",
+      "knowledge_graphs": "None detected"
+    }
+  },
+  "specs_documentation": {
+    "specification_presence": {
+      "spec_directories": [
+        "specs/",
+        ".specify/"
+      ],
+      "product_requirements": "Found in specs/ with structure: 000-xxx for existing modules (auth, conversation, intake, sourcing, ranking), 001-xxx+ for new features. Each module contains spec.md, plan.md, tasks.md. Examples: specs/000-auth/spec.md, specs/001-guest-auth/, specs/001-optimize-generate-questions/",
+      "architecture_docs": "Comprehensive docs in .specify/memory/: constitution.md (project principles), ai-style.md (LLM patterns), backend-style.md (FastAPI patterns), frontend-style.md (React/Next.js patterns), development-guide.md (Docker setup). Additional architecture docs in docs/architecture/ (database_infrastructure.md, README.md)"
+    },
+    "specs_driven_development": {
+      "specs_first_workflow": "Evidence: Mature specs-first workflow with dedicated templates (.specify/templates/): spec-template.md, plan-template.md, tasks-template.md, quick-spec-template.md, checklist-template.md. Speckit command infrastructure in .claude/commands/speckit.*.md. README.md documents workflow: /speckit.specify → /speckit.plan → /speckit.tasks → /speckit.implement",
+      "spec_driven_pr_patterns": "Evidence of spec-driven PRs in git history: commits reference features (e.g., 'Add requisition-state, company-info, and generated-questions endpoints'). PR templates exist in .claude/. Evidence of feature branches aligned with specs (001-guest-auth, 001-sequential-api, 001-optimize-generate-questions, 003-livekit-room-reconnection)"
+    },
+    "process_quality_metrics": {
+      "hotfix_rate": "3 hotfix-like commits out of 1264 total commits (0.24%). Indicative hotfixes: 'Hot fixes', 'minor fix', 'completed changes'. Low hotfix rate suggests stable development process",
+      "rollback_rate": "Multiple reversions detected: 'Revert' commits (Revert 'PageView Events', 'Dashboard code structure2', 'wrongly merged check'). Approximately 5 explicit reverts detected, plus merge PR reverts. Rollback rate ~0.4%",
+      "pr_cycle_time": "Not directly calculable from git history, but PR merge patterns show active collaboration (178 PRs referenced in recent history, multiple hotfix branches indicate tight iteration cycles)",
+      "documentation_coverage": "High documentation coverage: 70+ markdown files across docs/, specs/, and .specify/ covering architecture, API, features, user guides, and migration guides. Estimated documentation-to-feature ratio: ~40% (comprehensive for core modules)"
+    }
+  }
+}

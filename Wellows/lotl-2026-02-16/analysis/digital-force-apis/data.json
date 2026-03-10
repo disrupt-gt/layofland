@@ -1,0 +1,90 @@
+{
+  "metadata": {
+    "repo_url": "https://github.com/wellows/digital-force-apis",
+    "repo_name": "digital-force-apis",
+    "default_branch": "main",
+    "analyzed_at": "2026-02-16T11:35:27Z",
+    "commit_sha": "a5e82332349dcfa6ea66e67e4cf082dd9a574817"
+  },
+  "developer_tools": {
+    "development_environment": {
+      "languages": ["Python 3.8+"],
+      "package_managers": ["pip"],
+      "formatting_linting": ["black", "flake8", "mypy", "isort"]
+    },
+    "code_quality_testing": {
+      "test_frameworks": ["pytest 8.4.0"],
+      "coverage_tools": ["pytest-cov"],
+      "static_analysis": ["mypy", "flake8", "black", "isort"]
+    },
+    "source_control": {
+      "platform": "GitHub",
+      "repo_strategy": "single-repo",
+      "branching_strategy": "Feature branches with PR reviews",
+      "pr_policies": "Code review required, CI checks must pass (linting, formatting, type checking)"
+    },
+    "ci_cd": {
+      "tools": ["GitHub Actions"],
+      "feature_flags": [],
+      "ab_testing": []
+    },
+    "infrastructure": {
+      "cloud_providers": ["AWS"],
+      "containerization": ["Docker", "Amazon ECS"],
+      "serverless": [],
+      "iac_tools": ["CloudFormation (scripts in scripts/cloudformation/)"],
+      "config_management": ["pydantic-settings", "Environment variables"],
+      "environments": ["development (LocalStack)", "staging", "uat", "production"]
+    },
+    "observability": {
+      "logging": ["Python logging with UserContextFilter", "File-based logging (optional)"],
+      "metrics_monitoring": ["OpenTelemetry 1.34.1", "New Relic", "Mixpanel 4.10.1", "PostHog 3.25.0", "MoEngage 0.3.4"],
+      "error_tracking": ["Custom exception hierarchy", "OpenTelemetry error tracking"]
+    },
+    "data_messaging": {
+      "etl_elt": [],
+      "data_orchestration": [],
+      "message_queues": ["AWS SQS"],
+      "task_queues": ["Celery 5.4.0"],
+      "job_schedulers": ["Celery Beat", "APScheduler 3.11.0"],
+      "cron_schedulers": ["Celery Beat"],
+      "background_workers": ["Citation consumer", "Freeflow consumer"]
+    }
+  },
+  "ai_capabilities": {
+    "ai_development_stack": {
+      "llm_orchestration": ["LangChain", "LangGraph", "LiteLLM"],
+      "llm_models": ["GPT-4o", "GPT-4o-mini", "Claude 3.5 Sonnet", "Claude 3.7 Sonnet", "Gemini 2.0 Flash", "Gemini 2.5 Flash", "Deepseek Chat", "Groq llama-3.3-70b", "Perplexity", "Grok/XAI"],
+      "prompt_management": ["YAML-based prompt templates (prompts.yaml - 80KB)", "Custom prompt builders", "LangSmith integration for tracking"],
+      "vector_databases": ["ChromaDB", "Qdrant", "LanceDB"],
+      "agent_frameworks": ["Custom ReAct agents", "LangGraph state-based workflows", "OpenAI Function calling", "Google Search integration", "Gemini tools", "Anthropic web search tool"],
+      "state_machines": ["LangGraph StateGraph-based workflows (4 workflow types: content, outline, content_gap, new_headings)", "TypedDict-based state management"],
+      "mcp_tools": ["Google Search retrieval", "Gemini URL context tools", "Web search capabilities"],
+      "agent_architecture_type": "LangGraph Plan-and-Execute with multi-node workflows (Introduction → Section Writer → FAQ Writer → Conclusion → QA Tester)"
+    },
+    "memory_architecture": {
+      "short_term": "Redis session management for user sessions and state within workflows",
+      "long_term": "MySQL relational database for project context, user data, and historical records",
+      "session_based": "Redis-based session storage with session IDs and expiry (used in authentication and impersonation flows)",
+      "project_based": "MySQL user_sites table and project-scoped tables for project context and multi-tenancy",
+      "knowledge_graphs": "None detected"
+    }
+  },
+  "specs_documentation": {
+    "specification_presence": {
+      "spec_directories": ["Plan/ (Feature planning directory with template)", "docs/ (Technical documentation)", "docs/external-apis/ (API specifications)", "docs/kiva/ (Legacy system docs)", ".claude/agents/ (Agent personas)", ".claude/skills/ (Development skills reference)"],
+      "product_requirements": "PRD template in /Plan/TEMPLATE.md, feature planning process documented in /Plan/README.md",
+      "architecture_docs": "Architecture documentation in CLAUDE.md (Core Constitution v3.0), individual component guides in docs/ directory"
+    },
+    "specs_driven_development": {
+      "specs_first_workflow": "Evidence present: CLAUDE.md explicitly mandates specs-first approach. Feature Planner agent creates plans before implementation. Plan/ directory maintains feature plans as single source of truth. Plan lifecycle documented: Planning → Review → Approve → Implement → Update.",
+      "spec_driven_pr_patterns": "Agent/Skill documentation system exists. CLAUDE.md requires transparency in decision-making. Skills reference patterns explicitly. No evidence of formal PR template requiring spec links, but internal process suggests spec-awareness."
+    },
+    "process_metrics": {
+      "hotfix_rate": "2.7% (252 hotfix/fix commits out of 9,387 total commits)",
+      "rollback_rate": "0.83% (78 revert commits out of 9,387 total commits)",
+      "pr_cycle_time": "Not calculable (GitHub API rate limit restrictions)",
+      "documentation_coverage": "112.1% docstring ratio (1,378 docstrings / 1,229 functions, indicating comprehensive multi-line documentation)"
+    }
+  }
+}

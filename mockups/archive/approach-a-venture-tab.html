@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approach A: Venture Leaderboard Tab</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e1e4e8; display: flex; height: 100vh; }
+
+  .sidebar { width: 220px; background: #161b22; border-right: 1px solid #30363d; padding: 16px 0; flex-shrink: 0; }
+  .sidebar-header { padding: 0 16px 16px; border-bottom: 1px solid #30363d; margin-bottom: 8px; }
+  .sidebar-header h2 { font-size: 14px; color: #58a6ff; letter-spacing: 0.5px; }
+  .sidebar-header span { font-size: 11px; color: #8b949e; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 13px; color: #8b949e; cursor: pointer; border-left: 3px solid transparent; }
+  .nav-item.active { background: #1c2128; color: #58a6ff; border-left-color: #58a6ff; font-weight: 600; }
+  .nav-item.new-badge::after { content: "NEW"; font-size: 9px; background: #238636; color: #fff; padding: 1px 5px; border-radius: 8px; margin-left: auto; }
+  .nav-divider { height: 1px; background: #30363d; margin: 8px 16px; }
+  .nav-label { padding: 8px 16px 4px; font-size: 10px; color: #484f58; text-transform: uppercase; letter-spacing: 1px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .filter-bar { background: #161b22; border-bottom: 1px solid #30363d; padding: 12px 24px; display: flex; gap: 12px; }
+  .filter-pill { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font-size: 12px; color: #8b949e; }
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid #30363d; margin-bottom: 24px; }
+  .tab { padding: 12px 20px; font-size: 13px; color: #8b949e; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab.active { color: #58a6ff; border-bottom-color: #58a6ff; font-weight: 600; }
+
+  .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .lb-header h1 { font-size: 22px; font-weight: 700; }
+
+  /* Venture Cards */
+  .venture-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px; }
+  .venture-card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; position: relative; }
+  .venture-card.rank-1 { border-color: #d4a017; box-shadow: 0 0 15px rgba(212,160,23,0.1); }
+  .venture-card.rank-2 { border-color: #8b949e; }
+  .venture-card.rank-3 { border-color: #a0522d; }
+  .v-rank { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .rank-1 .v-rank { background: #d4a017; color: #000; }
+  .rank-2 .v-rank { background: #8b949e; color: #000; }
+  .rank-3 .v-rank { background: #a0522d; color: #fff; }
+  .v-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .v-team { font-size: 12px; color: #8b949e; margin-bottom: 16px; }
+  .v-score { font-size: 36px; font-weight: 800; color: #58a6ff; margin-bottom: 12px; }
+  .rank-1 .v-score { color: #d4a017; }
+
+  /* Dimension bars */
+  .v-dims { display: flex; flex-direction: column; gap: 8px; }
+  .v-dim-row { display: flex; align-items: center; gap: 8px; }
+  .v-dim-label { font-size: 11px; color: #8b949e; width: 110px; flex-shrink: 0; }
+  .v-dim-bar { flex: 1; height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; }
+  .v-dim-fill { height: 100%; border-radius: 4px; }
+  .v-dim-val { font-size: 11px; font-weight: 600; width: 28px; text-align: right; }
+
+  /* Sparkline placeholder */
+  .v-sparkline { margin-top: 14px; padding-top: 14px; border-top: 1px solid #21262d; }
+  .sparkline-label { font-size: 10px; color: #484f58; text-transform: uppercase; margin-bottom: 6px; }
+  .sparkline-svg { width: 100%; height: 32px; }
+  .sparkline-path { fill: none; stroke-width: 2; }
+  .v-trend { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .v-trend-val { font-size: 12px; font-weight: 600; }
+  .trend-up { color: #3fb950; }
+  .trend-down { color: #f85149; }
+  .v-trend-label { font-size: 11px; color: #8b949e; }
+
+  /* Detail Table */
+  .detail-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .detail-table th { text-align: left; padding: 10px 12px; font-size: 11px; color: #484f58; text-transform: uppercase; border-bottom: 1px solid #30363d; }
+  .detail-table td { padding: 12px; border-bottom: 1px solid #21262d; font-size: 13px; }
+  .detail-table tr:hover { background: #1c2128; }
+
+  .metric-group { margin-bottom: 24px; }
+  .metric-group h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #e1e4e8; }
+
+  .change-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .change-badge.up { background: #0d2818; color: #3fb950; }
+  .change-badge.down { background: #2d1215; color: #f85149; }
+  .change-badge.neutral { background: #21262d; color: #8b949e; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h2>DISRUPT LABS</h2>
+    <span>Lay of the Land</span>
+  </div>
+  <div class="nav-item"><span>1</span> Labs Command Center</div>
+  <div class="nav-item active new-badge"><span>*</span> Leaderboard</div>
+  <div class="nav-item"><span>2</span> Venture CC</div>
+  <div class="nav-item"><span>3</span> Comparison</div>
+  <div class="nav-divider"></div>
+  <div class="nav-label">Portfolio</div>
+  <div class="nav-item"><span>4</span> Standards</div>
+  <div class="nav-item"><span>5</span> Tech Matrix</div>
+  <div class="nav-item"><span>6</span> Trends</div>
+  <div class="nav-item"><span>7</span> Activity</div>
+  <div class="nav-item"><span>8</span> Recs Tracker</div>
+  <div class="nav-divider"></div>
+  <div class="nav-item"><span>9</span> Search</div>
+  <div class="nav-item"><span>10</span> Upload</div>
+  <div class="nav-item"><span>11</span> Settings</div>
+</nav>
+
+<div class="main">
+  <div class="filter-bar">
+    <div class="filter-pill">Period: All Time (Cumulative)</div>
+  </div>
+
+  <div class="content">
+    <div class="tabs">
+      <div class="tab">Individual Leaderboard</div>
+      <div class="tab active">Venture Leaderboard</div>
+      <div class="tab">Badges & Achievements</div>
+    </div>
+
+    <div class="lb-header">
+      <h1>Venture Leaderboard</h1>
+    </div>
+
+    <!-- Venture Cards -->
+    <div class="venture-grid">
+      <!-- Vettio - Rank 1 -->
+      <div class="venture-card rank-1">
+        <div class="v-rank">1</div>
+        <div class="v-name">Vettio</div>
+        <div class="v-team">5 engineers &middot; 3 repos</div>
+        <div class="v-score">87</div>
+        <div class="v-dims">
+          <div class="v-dim-row">
+            <div class="v-dim-label">Delivery Speed</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:92%;background:#1f6feb"></div></div>
+            <div class="v-dim-val" style="color:#1f6feb">92</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Improvement</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:85%;background:#3fb950"></div></div>
+            <div class="v-dim-val" style="color:#3fb950">85</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Rec Resolution</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:82%;background:#a371f7"></div></div>
+            <div class="v-dim-val" style="color:#a371f7">82</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Compliance</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:89%;background:#d29922"></div></div>
+            <div class="v-dim-val" style="color:#d29922">89</div>
+          </div>
+        </div>
+        <div class="v-sparkline">
+          <div class="sparkline-label">6-Month Trend</div>
+          <svg class="sparkline-svg" viewBox="0 0 200 32">
+            <polyline class="sparkline-path" stroke="#d4a017" points="0,28 33,24 66,22 100,18 133,12 166,8 200,5"/>
+          </svg>
+          <div class="v-trend">
+            <div class="v-trend-val trend-up">+12 pts (6mo)</div>
+            <div class="v-trend-label">Sep 75 -> Feb 87</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wellows - Rank 2 -->
+      <div class="venture-card rank-2">
+        <div class="v-rank">2</div>
+        <div class="v-name">Wellows</div>
+        <div class="v-team">4 engineers &middot; 2 repos</div>
+        <div class="v-score">79</div>
+        <div class="v-dims">
+          <div class="v-dim-row">
+            <div class="v-dim-label">Delivery Speed</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:76%;background:#1f6feb"></div></div>
+            <div class="v-dim-val" style="color:#1f6feb">76</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Improvement</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:88%;background:#3fb950"></div></div>
+            <div class="v-dim-val" style="color:#3fb950">88</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Rec Resolution</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:78%;background:#a371f7"></div></div>
+            <div class="v-dim-val" style="color:#a371f7">78</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Compliance</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:74%;background:#d29922"></div></div>
+            <div class="v-dim-val" style="color:#d29922">74</div>
+          </div>
+        </div>
+        <div class="v-sparkline">
+          <div class="sparkline-label">6-Month Trend</div>
+          <svg class="sparkline-svg" viewBox="0 0 200 32">
+            <polyline class="sparkline-path" stroke="#8b949e" points="0,26 33,25 66,22 100,18 133,14 166,10 200,8"/>
+          </svg>
+          <div class="v-trend">
+            <div class="v-trend-val trend-up">+8 pts (6mo)</div>
+            <div class="v-trend-label">Sep 71 -> Feb 79</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DigitalForce - Rank 3 -->
+      <div class="venture-card rank-3">
+        <div class="v-rank">3</div>
+        <div class="v-name">DigitalForce</div>
+        <div class="v-team">3 engineers &middot; 2 repos</div>
+        <div class="v-score">71</div>
+        <div class="v-dims">
+          <div class="v-dim-row">
+            <div class="v-dim-label">Delivery Speed</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:68%;background:#1f6feb"></div></div>
+            <div class="v-dim-val" style="color:#1f6feb">68</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Improvement</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:74%;background:#3fb950"></div></div>
+            <div class="v-dim-val" style="color:#3fb950">74</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Rec Resolution</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:70%;background:#a371f7"></div></div>
+            <div class="v-dim-val" style="color:#a371f7">70</div>
+          </div>
+          <div class="v-dim-row">
+            <div class="v-dim-label">Compliance</div>
+            <div class="v-dim-bar"><div class="v-dim-fill" style="width:72%;background:#d29922"></div></div>
+            <div class="v-dim-val" style="color:#d29922">72</div>
+          </div>
+        </div>
+        <div class="v-sparkline">
+          <div class="sparkline-label">6-Month Trend</div>
+          <svg class="sparkline-svg" viewBox="0 0 200 32">
+            <polyline class="sparkline-path" stroke="#a0522d" points="0,20 33,22 66,19 100,16 133,14 166,11 200,10"/>
+          </svg>
+          <div class="v-trend">
+            <div class="v-trend-val trend-up">+5 pts (6mo)</div>
+            <div class="v-trend-label">Sep 66 -> Feb 71</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Metrics Table -->
+    <div class="metric-group">
+      <h3>Venture Dimension Breakdown</h3>
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>Venture</th>
+            <th>Composite</th>
+            <th>Delivery Speed</th>
+            <th>Improvement Velocity</th>
+            <th>Rec Resolution</th>
+            <th>Standards Compliance</th>
+            <th>MoM Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600">Vettio</td>
+            <td style="font-weight:700;color:#d4a017">87</td>
+            <td>92</td>
+            <td>85</td>
+            <td>82</td>
+            <td>89</td>
+            <td><span class="change-badge up">+4</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Wellows</td>
+            <td style="font-weight:700;color:#8b949e">79</td>
+            <td>76</td>
+            <td>88</td>
+            <td>78</td>
+            <td>74</td>
+            <td><span class="change-badge up">+2</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">DigitalForce</td>
+            <td style="font-weight:700;color:#a0522d">71</td>
+            <td>68</td>
+            <td>74</td>
+            <td>70</td>
+            <td>72</td>
+            <td><span class="change-badge up">+1</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Nexus</td>
+            <td style="font-weight:700;color:#58a6ff">65</td>
+            <td>60</td>
+            <td>72</td>
+            <td>58</td>
+            <td>70</td>
+            <td><span class="change-badge down">-2</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Pulse</td>
+            <td style="font-weight:700;color:#58a6ff">58</td>
+            <td>55</td>
+            <td>62</td>
+            <td>52</td>
+            <td>63</td>
+            <td><span class="change-badge neutral">0</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600">Orbit</td>
+            <td style="font-weight:700;color:#d29922">52</td>
+            <td>48</td>
+            <td>58</td>
+            <td>45</td>
+            <td>57</td>
+            <td><span class="change-badge up">+3</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

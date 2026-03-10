@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ventures {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String   @unique
+  slug       String   @unique
+  github_org String
+  api_key    String   @unique
+  created_at DateTime @default(now()) @db.Timestamptz()
+
+  repos                   repos[]
+  sync_runs               sync_runs[]
+  engineers               engineers[]              @relation("primary_venture")
+  monthly_engineer_scores monthly_engineer_scores[]
+  monthly_venture_scores  monthly_venture_scores[]
+}
+
+model repos {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  venture_id   String   @db.Uuid
+  repo_url     String   @unique
+  repo_name    String
+  github_owner String
+  github_repo  String
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamptz()
+
+  venture     ventures      @relation(fields: [venture_id], references: [id], onDelete: Cascade)
+  pr_metrics  pr_metrics[]
+  deployments deployments[]
+
+  @@unique([github_owner, github_repo])
+  @@index([venture_id])
+}
+
+model engineers {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  github_username    String   @unique
+  display_name       String?
+  avatar_url         String?
+  primary_venture_id String?  @db.Uuid
+  is_excluded        Boolean  @default(false)
+  created_at         DateTime @default(now()) @db.Timestamptz()
+
+  primary_venture         ventures?                @relation("primary_venture", fields: [primary_venture_id], references: [id], onDelete: SetNull)
+  monthly_engineer_scores monthly_engineer_scores[]
+
+  @@index([primary_venture_id])
+}
+
+model sync_runs {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  venture_id    String    @db.Uuid
+  triggered_by  String?
+  status        String    @default("pending")
+  started_at    DateTime  @default(now()) @db.Timestamptz()
+  completed_at  DateTime? @db.Timestamptz()
+  error_message String?
+  pr_count      Int       @default(0)
+  deploy_count  Int       @default(0)
+
+  venture     ventures      @relation(fields: [venture_id], references: [id], onDelete: Cascade)
+  pr_metrics  pr_metrics[]
+  deployments deployments[]
+
+  @@index([venture_id])
+}
+
+model pr_metrics {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  repo_id                String    @db.Uuid
+  sync_run_id            String    @db.Uuid
+  github_pr_number       Int
+  author_github_username String
+  first_commit_at        DateTime? @db.Timestamptz()
+  pr_created_at          DateTime  @db.Timestamptz()
+  pr_merged_at           DateTime? @db.Timestamptz()
+  coding_time_hrs        Decimal?  @db.Decimal(10, 2)
+  cycle_time_hrs         Decimal?  @db.Decimal(10, 2)
+  lead_time_hrs          Decimal?  @db.Decimal(10, 2)
+  additions              Int       @default(0)
+  deletions              Int       @default(0)
+  created_at             DateTime  @default(now()) @db.Timestamptz()
+
+  repo     repos     @relation(fields: [repo_id], references: [id], onDelete: Cascade)
+  sync_run sync_runs @relation(fields: [sync_run_id], references: [id], onDelete: Cascade)
+
+  @@unique([repo_id, github_pr_number])
+  @@index([repo_id])
+  @@index([author_github_username])
+  @@index([pr_merged_at])
+  @@index([sync_run_id])
+}
+
+model deployments {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  repo_id     String   @db.Uuid
+  sync_run_id String   @db.Uuid
+  deployed_at DateTime @db.Timestamptz()
+  release_tag String?
+  deploy_type String   @default("release")
+  created_at  DateTime @default(now()) @db.Timestamptz()
+
+  repo     repos     @relation(fields: [repo_id], references: [id], onDelete: Cascade)
+  sync_run sync_runs @relation(fields: [sync_run_id], references: [id], onDelete: Cascade)
+
+  @@index([repo_id])
+  @@index([deployed_at])
+  @@index([sync_run_id])
+}
+
+model monthly_engineer_scores {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  engineer_id         String   @db.Uuid
+  venture_id          String   @db.Uuid
+  scoring_month       DateTime @db.Date
+  avg_coding_time_hrs Decimal? @db.Decimal(10, 2)
+  avg_cycle_time_hrs  Decimal? @db.Decimal(10, 2)
+  avg_lead_time_hrs   Decimal? @db.Decimal(10, 2)
+  pr_throughput       Int      @default(0)
+  deployment_count    Int      @default(0)
+  composite_score     Decimal? @db.Decimal(10, 2)
+  rank                Int?
+  prev_rank           Int?
+  created_at          DateTime @default(now()) @db.Timestamptz()
+
+  engineer engineers @relation(fields: [engineer_id], references: [id], onDelete: Cascade)
+  venture  ventures  @relation(fields: [venture_id], references: [id], onDelete: Cascade)
+
+  @@unique([engineer_id, venture_id, scoring_month])
+  @@index([venture_id, scoring_month])
+}
+
+model monthly_venture_scores {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  venture_id          String   @db.Uuid
+  scoring_month       DateTime @db.Date
+  avg_coding_time_hrs Decimal? @db.Decimal(10, 2)
+  avg_cycle_time_hrs  Decimal? @db.Decimal(10, 2)
+  avg_lead_time_hrs   Decimal? @db.Decimal(10, 2)
+  pr_throughput       Int      @default(0)
+  deployment_count    Int      @default(0)
+  engineer_count      Int      @default(0)
+  repo_count          Int      @default(0)
+  created_at          DateTime @default(now()) @db.Timestamptz()
+
+  venture ventures @relation(fields: [venture_id], references: [id], onDelete: Cascade)
+
+  @@unique([venture_id, scoring_month])
+  @@index([scoring_month])
+}
